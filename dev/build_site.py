@@ -28,7 +28,7 @@ tools=[ # (src file, out file, title, desc, method md, method slug, group)
  ("marathon-plans.html","marathon-plans.html","Marathon Plan Viewer","Daniels, Hansons, Copeland and Pfitzinger plans with paces and load.","marathon-plans.md","marathon-plans","Marathon plans"),
  ("short-plans.html","short-plans.html","Race Plan Viewer","Daniels, Davis and Pfitzinger plans, 5K to half marathon.","short-plans.md","short-plans","Other race plans"),
  ("short-plan-finder.html","short-plan-finder.html","Race Plan Finder","Which 5K to 10K plan fits your CTL and ATL.","short-plan-finder.md","short-plan-finder","Other race plans"),
- ("marathon-build.html","marathon-build.html","Marathon Build","Enschede marathon: bridge plan, adapted Copeland plan with session marking, and fitness estimate.","marathon-build.md","marathon-build","Marathon plans"),
+ ("marathon-build.html","marathon-build.html","Marathon Build","Enschede bridge plan, adapted Copeland plan and fitness estimate.","marathon-build.md","marathon-build","Marathon plans"),
  ("copeland-base.html","copeland-base.html","Copeland Base","A ramp from your CTL to week 1 of the Copeland marathon plan.","copeland-base.md","copeland-base","Marathon plans"),
  ("marathon-plan-recommender.html","marathon-plan-recommender.html","Marathon Plan Finder","Which marathon plans fit your CTL and ATL, on form and the ATL to CTL ratio.","marathon-plan-recommender.md","marathon-plan-recommender","Marathon plans"),
  ("hybrid-load-planner.html","hybrid-load-planner.html","Hybrid Load Planner","CTL, ATL and TSB from a week of runs and lifts.","hybrid-load-planner.md","hybrid-load-planner","Load"),
