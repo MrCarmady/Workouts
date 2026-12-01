@@ -71,7 +71,7 @@ h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; let
 .mb .pane { display:none; } .mb .pane.on { display:block; }
 .mb .done { background:#d4edda !important; color:#14532d !important; box-shadow:inset 0 0 0 1px #2e7d32 !important; }
 @media (prefers-color-scheme: dark) { .mb .done { background:#1e4d2b !important; color:#c8f0d2 !important; box-shadow:inset 0 0 0 1px #4caf50 !important; } }
-.mb .tk { margin:0 6px 0 0; vertical-align:middle; cursor:pointer; width:15px; height:15px; }
+.mb .tk { cursor:pointer; user-select:none; } .mb .tk:hover { filter:brightness(.95); } .mb .tk:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
 .mb .prog { font-weight:600; font-size:13px; margin:0 0 12px; }
 .mb .prog button { margin-left:10px; font-size:12px; padding:3px 8px; cursor:pointer; }
 </style>
@@ -80,7 +80,7 @@ h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; let
   <header class="head">
     <div>
       <h1>Marathon Build</h1>
-      <p class="sub">Enschede marathon, Sun 11 Apr 2027: bridge plan to the start of the block, the adapted 15-week Copeland plan against the original, and a current fitness estimate. Tick sessions off as you go.</p>
+      <p class="sub">Enschede marathon, Sun 11 Apr 2027: bridge plan to the start of the block, the adapted 15-week Copeland plan against the original, and a current fitness estimate. Click a session to mark it done.</p>
     </div>
     <button type="button" class="themes" id="themebtn" data-mode="system" aria-label="Theme: auto. Click to change." title="Theme: auto">
       <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>
@@ -125,13 +125,14 @@ h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; let
 var KEY='marathon-ticks-v1',st={};
 try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-var cells=[];
 function reg(td,id){
   if(!td.textContent.trim())return;
-  var cb=document.createElement('input');cb.type='checkbox';cb.className='tk';cb.setAttribute('aria-label','Done');
-  cb.checked=!!st[id];td.classList.toggle('done',cb.checked);
-  cb.onchange=function(){if(cb.checked)st[id]=1;else delete st[id];td.classList.toggle('done',cb.checked);save();count()};
-  td.insertBefore(cb,td.firstChild);cells.push(cb);
+  td.classList.add('tk');td.tabIndex=0;td.setAttribute('role','checkbox');
+  function show(){var on=!!st[id];td.classList.toggle('done',on);td.setAttribute('aria-checked',on?'true':'false')}
+  function flip(){if(st[id])delete st[id];else st[id]=1;show();save();count()}
+  td._id=id;td._show=show;show();
+  td.addEventListener('click',flip);
+  td.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}});
 }
 document.querySelectorAll('#b tbody tr').forEach(function(tr,i){reg(tr.children[1],'b'+i)});
 var t=document.querySelectorAll('#p table')[1];
@@ -142,9 +143,9 @@ function bar(id){var p=document.createElement('div');p.className='prog';p.id='pr
 var pb=bar('b'),pp=bar('p');
 function count(){
   [['b',pb],['p',pp]].forEach(function(x){
-    var boxes=document.querySelectorAll('#'+x[0]+' .tk'),n=0;boxes.forEach(function(b){if(b.checked)n++});
+    var boxes=document.querySelectorAll('#'+x[0]+' .tk'),n=0;boxes.forEach(function(c){if(c.classList.contains('done'))n++});
     x[1].innerHTML=n+' of '+boxes.length+' sessions done ('+Math.round(100*n/boxes.length)+'%)<button>Reset</button>';
-    x[1].querySelector('button').onclick=function(){if(confirm('Clear all ticks in this tab?')){boxes.forEach(function(b){if(b.checked){b.checked=false;b.onchange()}})}};
+    x[1].querySelector('button').onclick=function(){if(confirm('Clear all ticks in this tab?')){boxes.forEach(function(c){delete st[c._id];c._show()});save();count()}};
   });
 }
 count();

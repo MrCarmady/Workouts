@@ -10,9 +10,9 @@ Daily sessions from the start date to the start of week 1 (Mon 28 Dec). Sub-thre
 
 The Copeland marathon add-on (original) next to the adapted plan. Reps are in minutes, converted as in the Marathon Plan Viewer (1000m = 3 min, 1600m = 6, 2000m = 8, 3000m = 10, 3200m = 12, 5000m = 16.5). Changed sessions and long runs are red. The adapted plan caps easy days, lengthens the long runs in steps of about 10%, adds the race calendar and starts sub-threshold sessions at about 30 minutes of reps. Weekly TSS, CTL and TSB are estimates from CTL 42 and ATL 42 on 28 Dec.
 
-## Tick-off
+## Marking sessions done
 
-A checkbox on each session turns it green. Ticks are saved in the browser's local storage, so they stay on one browser and device. Reset clears a tab.
+Clicking a session turns it green and clicking again clears it. Marks are saved in the browser's local storage, so they stay on one browser and device. Reset clears a tab.
 
 ## Fitness estimate
 
