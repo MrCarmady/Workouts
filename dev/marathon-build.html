@@ -45,8 +45,7 @@ h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; let
 .mb h2.ph { margin:0 0 6px; }
 .mb p.sub { margin:0 0 14px; }
 .mb .scroll { overflow-x:auto; }
-.mb .wrap2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
-@media (max-width:1250px) { .mb .wrap2 { grid-template-columns:minmax(0,1fr); } }
+.mb .wrap2 { display:flex; flex-direction:column-reverse; gap:24px; }
 .mb table { border-collapse:collapse; width:100%; min-width:560px; }
 .mb caption { background:var(--mbhead); color:#fff; font-weight:600; padding:8px; text-align:center; }
 .mb th, .mb td { padding:5px 6px; text-align:left; vertical-align:top; border:0; }
