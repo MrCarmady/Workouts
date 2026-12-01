@@ -1,0 +1,167 @@
+<title>Marathon Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Narrow:wght@500;600;700&display=swap">
+<style>
+/* Start CTL to week 1 of the Copeland marathon plan. Same track-red system as the other running tools. */
+:root {
+  --bg: #f2f2f1;
+  --surface: #ffffff;
+  --surface-2: #f0f0ee;
+  --fg: #17181a;
+  --muted: #6a6d72;
+  --line: #deded9;
+  --accent: #c8372d;
+  --accent-fg: #ffffff;
+  --accent-soft: #f6dcd9;
+  --warn: #a35a00;
+  --font-display: "Archivo Narrow", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141416; --surface: #1c1c1f; --surface-2: #25252a; --fg: #ececea; --muted: #9a9ca2;
+    --line: #34343a; --accent: #ef6a5e; --accent-fg: #1a0b09; --accent-soft: #3a1f1c; --warn: #f0a35a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141416; --surface: #1c1c1f; --surface-2: #25252a; --fg: #ececea; --muted: #9a9ca2;
+  --line: #34343a; --accent: #ef6a5e; --accent-fg: #1a0b09; --accent-soft: #3a1f1c; --warn: #f0a35a; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 980px; margin: 0 auto; padding-inline: 16px; padding-block: 24px 40px; display: grid; gap: 20px; }
+.wrap > * { min-width: 0; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 2rem; letter-spacing: .02em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 12px; color: var(--muted); }
+.head > div:first-child { min-width: 0; }
+.head { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.themes { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.themes:hover { color: var(--fg); }
+.themes:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.themes svg { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.themes[data-mode="system"] .i-system, .themes[data-mode="light"] .i-light, .themes[data-mode="dark"] .i-dark { display: block; }
+.themes .i-system path { fill: currentColor; }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 62ch; }
+.mb { --mbhead:#454545; --z1:var(--surface-2); --z2:var(--line); --red:var(--accent); --redbg:var(--accent-soft); --mut:var(--muted); font-size:14px; }
+.mb h2.ph { margin:0 0 6px; }
+.mb p.sub { margin:0 0 14px; }
+.mb .scroll { overflow-x:auto; }
+.mb .wrap2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; align-items:start; }
+@media (max-width:1250px) { .mb .wrap2 { grid-template-columns:minmax(0,1fr); } }
+.mb table { border-collapse:collapse; width:100%; min-width:560px; }
+.mb caption { background:var(--mbhead); color:#fff; font-weight:600; padding:8px; text-align:center; }
+.mb th, .mb td { padding:5px 6px; text-align:left; vertical-align:top; border:0; }
+.mb thead th { background:var(--z2); font-weight:600; font-size:12px; }
+.mb tbody tr:nth-child(odd) { background:var(--z1); }
+.mb tbody tr:nth-child(even) { background:var(--surface); }
+.mb th.wk { width:44px; font-size:13px; text-align:center; }
+.mb th.wk small { display:block; font-size:10px; font-weight:400; color:var(--mut); }
+.mb td.b { font-weight:700; }
+.mb td.n, .mb th.n { text-align:right; font-size:12px; white-space:nowrap; }
+.mb td.chg { color:var(--red); background:var(--redbg); box-shadow:inset 0 0 0 1px var(--red); }
+.mb .key { margin-top:16px; font-size:12px; line-height:1.5; color:var(--mut); }
+.mb .key ul { margin:0; padding-left:18px; } .mb .key li { margin:0 0 4px; }
+.mb .tabs { display:flex; gap:6px; margin:0 0 16px; flex-wrap:wrap; }
+.mb .tabs button { padding:7px 12px; border:1px solid var(--line); background:var(--surface-2); color:var(--fg); border-radius:2px; cursor:pointer; font:inherit; font-weight:600; }
+.mb .tabs button.on { background:var(--mbhead); color:#fff; }
+.mb .pane { display:none; } .mb .pane.on { display:block; }
+.mb .done { background:#d4edda !important; color:#14532d !important; box-shadow:inset 0 0 0 1px #2e7d32 !important; }
+@media (prefers-color-scheme: dark) { .mb .done { background:#1e4d2b !important; color:#c8f0d2 !important; box-shadow:inset 0 0 0 1px #4caf50 !important; } }
+.mb .tk { margin:0 6px 0 0; vertical-align:middle; cursor:pointer; width:15px; height:15px; }
+.mb .prog { font-weight:600; font-size:13px; margin:0 0 12px; }
+.mb .prog button { margin-left:10px; font-size:12px; padding:3px 8px; cursor:pointer; }
+</style>
+<main class="wrap">
+  <header class="head">
+    <div>
+      <h1>Marathon Build</h1>
+      <p class="sub">Enschede marathon, Sun 11 Apr 2027: bridge plan to the start of the block, the adapted 15-week Copeland plan against the original, and a current fitness estimate. Tick sessions off as you go.</p>
+    </div>
+    <button type="button" class="themes" id="themebtn" data-mode="system" aria-label="Theme: auto. Click to change." title="Theme: auto">
+      <svg class="i-system" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg>
+      <svg class="i-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </header>
+
+  <section class="panel mb">
+<div class="tabs"><button class="on" data-t="b">Bridge (1-27 Dec)</button><button data-t="p">15-week plan</button><button data-t="f">Fitness estimate</button></div>
+<div class="pane on" id="b"><h2 class="ph">Bridge plan to the start of the block</h2><p class="sub">Tue 1 Dec to Sun 27 Dec 2026. S = sub-threshold. <b style="color:var(--red)">Red</b> marks the test and the optional all-out effort.</p><div class="scroll"><table style="min-width:520px"><caption>Bridge plan: Tue 1 Dec to Sun 27 Dec (start CTL 39, ATL 28)</caption><thead><tr><th>Day</th><th>Session</th><th class="n">TSS</th><th class="n">CTL</th><th class="n">ATL</th><th class="n">TSB</th></tr></thead><tbody><tr><th class="wk" style="width:78px;text-align:left">Tue 1 Dec</th><td>Easy 45 min (30-60)</td><td class="n">31</td><td class="n">38.8</td><td class="n">28.4</td><td class="n">+10</td></tr><tr><th class="wk" style="width:78px;text-align:left">Wed 2 Dec</th><td>5x6 min S</td><td class="n">64</td><td class="n">39.4</td><td class="n">33.5</td><td class="n">+6</td></tr><tr><th class="wk" style="width:78px;text-align:left">Thu 3 Dec</th><td>Easy 35 min</td><td class="n">24</td><td class="n">39.0</td><td class="n">32.2</td><td class="n">+7</td></tr><tr><th class="wk" style="width:78px;text-align:left">Fri 4 Dec</th><td>Easy 30 min (social)</td><td class="n">20</td><td class="n">38.6</td><td class="n">30.4</td><td class="n">+8</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sat 5 Dec</th><td>10x3 min S</td><td class="n">68</td><td class="n">39.3</td><td class="n">35.8</td><td class="n">+4</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sun 6 Dec</th><td>Long run 1:55</td><td class="n">78</td><td class="n">40.2</td><td class="n">41.8</td><td class="n">-2</td></tr><tr><th class="wk" style="width:78px;text-align:left">Mon 7 Dec</th><td>Easy 40 min</td><td class="n">27</td><td class="n">39.9</td><td class="n">39.7</td><td class="n">+0</td></tr><tr><th class="wk" style="width:78px;text-align:left">Tue 8 Dec</th><td>Easy 40 min</td><td class="n">27</td><td class="n">39.6</td><td class="n">37.9</td><td class="n">+2</td></tr><tr><th class="wk" style="width:78px;text-align:left">Wed 9 Dec</th><td class="chg">Friel test: 30 min all-out, 10 min warm-up</td><td class="n">70</td><td class="n">40.3</td><td class="n">42.5</td><td class="n">-2</td></tr><tr><th class="wk" style="width:78px;text-align:left">Thu 10 Dec</th><td>Easy 35 min</td><td class="n">24</td><td class="n">39.9</td><td class="n">39.8</td><td class="n">+0</td></tr><tr><th class="wk" style="width:78px;text-align:left">Fri 11 Dec</th><td>Easy 30 min (social)</td><td class="n">20</td><td class="n">39.5</td><td class="n">37.0</td><td class="n">+2</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sat 12 Dec</th><td>3x11 min S</td><td class="n">63</td><td class="n">40.0</td><td class="n">40.7</td><td class="n">-1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sun 13 Dec</th><td>Long run 2:10</td><td class="n">88</td><td class="n">41.2</td><td class="n">47.5</td><td class="n">-6</td></tr><tr><th class="wk" style="width:78px;text-align:left">Mon 14 Dec</th><td>Easy 40 min</td><td class="n">27</td><td class="n">40.8</td><td class="n">44.5</td><td class="n">-4</td></tr><tr><th class="wk" style="width:78px;text-align:left">Tue 15 Dec</th><td>3x10 min S</td><td class="n">59</td><td class="n">41.2</td><td class="n">46.6</td><td class="n">-5</td></tr><tr><th class="wk" style="width:78px;text-align:left">Wed 16 Dec</th><td>Easy 45 min</td><td class="n">31</td><td class="n">41.0</td><td class="n">44.4</td><td class="n">-3</td></tr><tr><th class="wk" style="width:78px;text-align:left">Thu 17 Dec</th><td>5x6 min S</td><td class="n">64</td><td class="n">41.6</td><td class="n">47.2</td><td class="n">-6</td></tr><tr><th class="wk" style="width:78px;text-align:left">Fri 18 Dec</th><td>Easy 30 min (social)</td><td class="n">20</td><td class="n">41.0</td><td class="n">43.3</td><td class="n">-2</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sat 19 Dec</th><td class="chg">Parkrun, all-out (if LFS low), else 10x3 min S</td><td class="n">60</td><td class="n">41.5</td><td class="n">45.7</td><td class="n">-4</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sun 20 Dec</th><td>Rest / travel</td><td class="n">0</td><td class="n">40.5</td><td class="n">39.2</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Mon 21 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.5</td><td class="n">39.3</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Tue 22 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.5</td><td class="n">39.4</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Wed 23 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.5</td><td class="n">39.5</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Thu 24 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.5</td><td class="n">39.5</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Fri 25 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.4</td><td class="n">39.6</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sat 26 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.4</td><td class="n">39.7</td><td class="n">+1</td></tr><tr><th class="wk" style="width:78px;text-align:left">Sun 27 Dec</th><td>Ski touring</td><td class="n">40</td><td class="n">40.4</td><td class="n">39.7</td><td class="n">+1</td></tr></tbody></table></div><div class="key"><ul>
+<li>Sub-T reps stay at the effort of 30 Nov (treadmill 11.2-11.6 km/h at 6%, max HR 178, roughly 4:05-4:17/km flat-equivalent). Keep HR at 180 or below.</li>
+<li>Three sub-T sessions a week, never on consecutive days, with easy running in between. Long runs on 6 and 13 Dec build 1:55 to 2:10 (about 10% steps) to match the block's week 1 at 2:00.</li>
+<li>Friel test on Wed 9 Dec, with easy days on both sides: 10 min warm-up, 30 min all-out, LTHR is about the average HR of minutes 10-30 (the book rule is 96-98% of it for the guardrail). Skip or move it if LFS is high.</li>
+<li>Parkrun on Sat 19 Dec only if LFS is low on Friday evening and Saturday morning. It is the baseline for the 6 Feb 5k. Replace it with 10x3 min S otherwise.</li>
+<li>Friday evenings (4, 11, 18 Dec) are social, so Fridays are short easy runs or rest.</li>
+<li>21-27 Dec: ski touring counted as 40 TSS a day. This is a guess; replace it with the real values from intervals.icu. No running.</li>
+<li>TSS per session is an estimate (easy 0.68 per min). 30 Nov's real TSS is already in the 39/28 starting values. Projected CTL on 27 Dec is about 40 with ATL about 40, slightly below the 42/42 the block simulation assumed, so block week 1 will ramp a little more than shown.</li>
+</ul></div></div>
+<div class="pane" id="p">
+<h2 class="ph">Marathon build: Copeland original vs revised</h2>
+<p class="sub">Week 1 starts Mon 28 Dec 2026; week 15 ends with the marathon on Sun 11 Apr 2027. E = easy, S = sub-threshold. <b style="color:var(--red)">Red</b> marks a changed session or long run (17 cells); changed easy-day minutes are not highlighted.</p>
+<div class="wrap2"><div class="scroll"><table><caption>Copeland marathon add-on (original)</caption><thead><tr><th class="wk"></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead><tbody><tr><th class="wk">1<small>28 Dec</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">60 min E</td><td class="">6x6 min S</td><td class="">60 min E</td><td class="">10x3 min S</td><td class="">110 min E</td></tr><tr><th class="wk">2<small>4 Jan</small></th><td class="">60 min E</td><td class="">4x10 min S</td><td class="">60 min E</td><td class="">6x6 min S</td><td class="">60 min E</td><td class="">10x3 min S</td><td class="">115 min E</td></tr><tr><th class="wk">3<small>11 Jan</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">60 min E</td><td class="">6x6 min S</td><td class="">60 min E</td><td class="">10x3 min S</td><td class="">120 min E</td></tr><tr><th class="wk">4<small>18 Jan</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">60 min E</td><td class="">6x6 min S</td><td class="">60 min E</td><td class="">10x3 min S</td><td class="">125 min E</td></tr><tr><th class="wk">5<small>25 Jan</small></th><td class="">60 min E</td><td class="b">3x16.5 min S</td><td class="">60 min E</td><td class="">6x6 min S</td><td class="">45 min E</td><td class="b">Parkrun</td><td class="">130 min E</td></tr><tr><th class="wk">6<small>1 Feb</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">75 min E</td><td class="">6x6 min S</td><td class="">60 min E</td><td class="b">Parkrun</td><td class="">130 min E</td></tr><tr><th class="wk">7<small>8 Feb</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">60 min E</td><td class="">3x12 min S</td><td class="">45 min E</td><td class="b">3x16.5 min S</td><td class="">135 min E</td></tr><tr><th class="wk">8<small>15 Feb</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">75 min E</td><td class="">10x3 min S</td><td class="">45 min E</td><td class="b">4x16.5 min S</td><td class="">90 min E</td></tr><tr><th class="wk">9<small>22 Feb</small></th><td class="">60 min E</td><td class="">3x12 min S</td><td class="">60 min E</td><td class="b">3x16.5 min S</td><td class="">45 min E</td><td class="">10x3 min S</td><td class="">140 min E</td></tr><tr><th class="wk">10<small>1 Mar</small></th><td class="">75 min E</td><td class="">4x10 min S</td><td class="">60 min E</td><td class="">8x3 min S</td><td class="">45 min E</td><td class="">10km E</td><td class="b">10km Race</td></tr><tr><th class="wk">11<small>8 Mar</small></th><td class="">60 min E</td><td class="">4x10 min S</td><td class="">60 min E</td><td class="">10x3 min S</td><td class="">45 min E</td><td class="b">3x16.5 min S</td><td class="">140 min E</td></tr><tr><th class="wk">12<small>15 Mar</small></th><td class="">75 min E</td><td class="">5x8 min S</td><td class="">75 min E</td><td class="">8x3 min S</td><td class="">60 min E</td><td class="">8km E</td><td class="b">HM Race</td></tr><tr><th class="wk">13<small>22 Mar</small></th><td class="">60 min E</td><td class="">75 min E</td><td class="">90 min E</td><td class="">60 min E</td><td class="b">5x16.5 min S</td><td class="">10km E</td><td class="b">10km MP</td></tr><tr><th class="wk">14<small>29 Mar</small></th><td class="">45 min E</td><td class="">3x27.5 min prog.</td><td class="">45 min E</td><td class="">8x3 min S</td><td class="">60 min E</td><td class="">10km E</td><td class="b">3x10 min MP</td></tr><tr><th class="wk">15<small>5 Apr</small></th><td class="">45 min E</td><td class="b">1x16.5 min S</td><td class="">45 min E</td><td class="b">1x16.5 min S</td><td class="">40 min E</td><td class="">25 min E</td><td class="b">Enschede Marathon</td></tr></tbody></table></div><div class="scroll"><table><caption>Revised plan (Enschede, 11 Apr)</caption><thead><tr><th class="wk"></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th class="n">TSS</th><th class="n">CTL</th><th class="n">TSB</th></tr></thead><tbody><tr><th class="wk">1<small>28 Dec</small></th><td class="">38 min E</td><td class="chg">3x10 min S</td><td class="">38 min E</td><td class="chg">5x6 min S</td><td class="">38 min E</td><td class="">10x3 min S</td><td class="chg">120 min E</td><td class="n">350</td><td class="n">43.3</td><td class="n">-7</td></tr><tr><th class="wk">2<small>4 Jan</small></th><td class="">38 min E</td><td class="chg">3x11 min S</td><td class="">38 min E</td><td class="chg">5x7 min S</td><td class="">38 min E</td><td class="">10x3 min S</td><td class="chg">130 min E</td><td class="n">368</td><td class="n">44.9</td><td class="n">-10</td></tr><tr><th class="wk">3<small>11 Jan</small></th><td class="">36 min E</td><td class="">3x12 min S</td><td class="">36 min E</td><td class="">6x6 min S</td><td class="">36 min E</td><td class="b chg">XC round 3 (16 Jan)</td><td class="chg">125 min E</td><td class="n">380</td><td class="n">46.5</td><td class="n">-11</td></tr><tr><th class="wk">4<small>18 Jan</small></th><td class="">35 min E</td><td class="">3x12 min S</td><td class="">35 min E</td><td class="">6x6 min S</td><td class="">35 min E</td><td class="">10x3 min S</td><td class="chg">145 min E</td><td class="n">380</td><td class="n">47.8</td><td class="n">-11</td></tr><tr><th class="wk">5<small>25 Jan</small></th><td class="">40 min E</td><td class="b">3x16.5 min S</td><td class="">40 min E</td><td class="">6x6 min S</td><td class="">40 min E</td><td class="b chg">10x3 min S (or XC champs, controlled)</td><td class="">130 min E</td><td class="n">401</td><td class="n">49.3</td><td class="n">-11</td></tr><tr><th class="wk">6<small>1 Feb</small></th><td class="">35 min E</td><td class="">3x12 min S</td><td class="">35 min E</td><td class="">6x6 min S</td><td class="">35 min E</td><td class="b chg">Parkrun, all-out</td><td class="chg">160 min E</td><td class="n">382</td><td class="n">50.3</td><td class="n">-10</td></tr><tr><th class="wk">7<small>8 Feb</small></th><td class="">42 min E</td><td class="">3x12 min S</td><td class="">42 min E</td><td class="">3x12 min S</td><td class="">42 min E</td><td class="b">3x16.5 min S</td><td class="chg">140 min E</td><td class="n">406</td><td class="n">51.6</td><td class="n">-11</td></tr><tr><th class="wk">8<small>15 Feb</small></th><td class="">44 min E</td><td class="">3x12 min S</td><td class="">44 min E</td><td class="">10x3 min S</td><td class="">44 min E</td><td class="b">4x16.5 min S</td><td class="">90 min E</td><td class="n">403</td><td class="n">52.6</td><td class="n">-9</td></tr><tr><th class="wk">9<small>22 Feb</small></th><td class="">38 min E</td><td class="">3x12 min S</td><td class="">38 min E</td><td class="b">3x16.5 min S</td><td class="">38 min E</td><td class="">10x3 min S</td><td class="chg">170 min E</td><td class="n">418</td><td class="n">53.9</td><td class="n">-11</td></tr><tr><th class="wk">10<small>1 Mar</small></th><td class="">48 min E</td><td class="chg">3x12 min S</td><td class="">48 min E</td><td class="">8x3 min S</td><td class="">45 min E</td><td class="">30 min E</td><td class="b">10km Race</td><td class="n">341</td><td class="n">53.1</td><td class="n">-3</td></tr><tr><th class="wk">11<small>8 Mar</small></th><td class="">50 min E</td><td class="chg">3x12 min S</td><td class="">50 min E</td><td class="">10x3 min S</td><td class="">45 min E</td><td class="b">3x16.5 min S</td><td class="">140 min E</td><td class="n">419</td><td class="n">54.3</td><td class="n">-8</td></tr><tr><th class="wk">12<small>15 Mar</small></th><td class="">55 min E</td><td class="chg">5x7 min S</td><td class="">55 min E</td><td class="">8x3 min S</td><td class="">30 min E</td><td class="">30 min E</td><td class="b">HM Race</td><td class="n">406</td><td class="n">55.0</td><td class="n">-9</td></tr><tr><th class="wk">13<small>22 Mar</small></th><td class="">52 min E</td><td class="">52 min E</td><td class="">52 min E</td><td class="">52 min E</td><td class="b">5x16.5 min S</td><td class="">52 min E</td><td class="b">10km MP</td><td class="n">420</td><td class="n">55.9</td><td class="n">-10</td></tr><tr><th class="wk">14<small>29 Mar</small></th><td class="">45 min E</td><td class="">3x27.5 min prog.</td><td class="">45 min E</td><td class="">8x3 min S</td><td class="">45 min E</td><td class="">45 min E</td><td class="b">3x10 min MP</td><td class="n">388</td><td class="n">55.9</td><td class="n">-3</td></tr><tr><th class="wk">15<small>5 Apr</small></th><td class="">35 min E</td><td class="b">1x16.5 min S</td><td class="">35 min E</td><td class="b">1x16.5 min S</td><td class="">35 min E</td><td class="">25 min E</td><td class="b">Enschede Marathon</td><td class="n">166</td><td class="n">50.8</td><td class="n">+17</td></tr></tbody></table></div></div>
+<div class="key"><ul><li>Reps are in minutes, converted as your viewer does: 3200m = 12 min, 3000m = 10, 2000m = 8, 1600m = 6, 1000m = 3, 5000m = 16.5. At your paces, 30 min of reps is about 7-7.5 km and 36 min about 8.5 km.</li><li>MP is set from the 21 Mar half and is the same number in weeks 13 and 14 (the book says current MP in week 13 and goal MP in week 14). Week 13 Sun: 10km MP, 25 min warm-up and cool-down. Week 14 Tue: 3x27.5 min at 92/93/100% of MP, no rest. Week 14 Sun: 3x10 min MP, 2 min rests, 30 min warm-up and cool-down.</li><li>Easy days: the lesser of the book&#x27;s minutes and a weekly cap (38 min in weeks 1-2, up to 55 in week 12, trimmed in weeks 4, 6 and 9). Not highlighted.</li><li>Sub-T: starts at about 30 min of reps and reaches the book&#x27;s lengths in week 3. The book&#x27;s 40-min sessions (weeks 10-12) become 3x12 and 5x7 min, about 9 km.</li><li>Long runs: start at 2:00, with peaks of 2:10 (week 2), 2:25 (week 4), 2:40 (week 6) and 2:50 (week 9), each about 10% above the last. Shorter after a race or hard Saturday (weeks 3, 7, 8).</li><li>Hard efforts: 16 Jan XC race, 6 Feb 5k (compare with a 19 Dec baseline), 7 Mar 10k, 21 Mar half. The 30 Jan Saturday is 10x3 min, or the XC champs at HR 180 or below.</li><li>TSS, CTL and TSB (end of week) are estimates from CTL 42 and ATL 42 on 28 Dec. Week 15 excludes the marathon.</li><li>The book prints week 14 Thursday as 8x100m S; both tables read it as 8x1000m (8x3 min). The original table is re-typed from the book&#x27;s screenshots.</li></ul></div></div>
+<div class="pane" id="f"><h2 class="ph">Current fitness estimate</h2><p class="sub">Triangulated from the race calculator, the sub-T tracker, PRs and watch predictions.</p><div class="scroll"><table style="min-width:520px"><caption>Current fitness estimate (1 Dec 2026)</caption><thead><tr><th>Source</th><th>Input / output</th><th class="n">5k</th><th>Note</th></tr></thead><tbody><tr><td>Parkrun/race PR</td><td>5k 18:52 (17 Oct 2026)</td><td class="n" style="text-align:right">18:52</td><td>Actual result, not a prediction</td></tr><tr><td>Race calculator, from mile 5:23.4 (Jul 2026)</td><td>5k</td><td class="n" style="text-align:right">18:32</td><td>Older and shorter-distance result</td></tr><tr><td>Race calculator, from 3k 10:44.8 (Sep 2026)</td><td>5k</td><td class="n" style="text-align:right">18:45</td><td></td></tr><tr><td>Race calculator, from 10k 39:43 (4 Oct 2026)</td><td>5k</td><td class="n" style="text-align:right">19:03</td><td>10k with less specific training</td></tr><tr><td>Sub-T tracker, 30 Nov 3x10 min at 6%</td><td>5k implied</td><td class="n" style="text-align:right">18:41-19:17 (about 18:59)</td><td>Wide range from treadmill conversion and the 1.7% overread</td></tr><tr><td>Garmin</td><td>5k</td><td class="n" style="text-align:right">18:42</td><td>Watch prediction</td></tr><tr><td>Runalyze</td><td>5k</td><td class="n" style="text-align:right">18:21</td><td>Watch prediction</td></tr><tr><td>Stryd</td><td>5k</td><td class="n" style="text-align:right">17:56</td><td>Outlier; 56 s faster than the PR</td></tr></tbody></table></div>
+<div style="height:16px"></div>
+<div class="scroll"><table style="min-width:520px"><caption>Central estimate: 5k about 18:40 (range 18:25-18:55)</caption><thead><tr><th>Distance</th><th class="n">Estimate</th><th>Basis</th></tr></thead><tbody><tr><td>5k</td><td class="n" style="text-align:right">18:40</td><td>VDOT about 54</td></tr><tr><td>10k</td><td class="n" style="text-align:right">38:55</td><td>Calculator, at 40 mi/week</td></tr><tr><td>Half marathon</td><td class="n" style="text-align:right">1:25:52</td><td>Calculator, at 40 mi/week</td></tr><tr><td>Marathon</td><td class="n" style="text-align:right">3:10:55</td><td>Calculator, 40 mi/week. 3:06:20 at 50 mi/week</td></tr></tbody></table></div>
+<div class="key"><ul>
+<li>The central 5k of 18:40 sits between the calculator results (18:32-19:03), the tracker (about 18:59) and Garmin (18:42), and 12 s faster than the 17 Oct PR.</li>
+<li>Stryd's 17:56 is excluded from the central value as an outlier; Runalyze's 18:21 is at the fast end of the range.</li>
+<li>The marathon figure is a calculator output at 40-50 mi/week. Your marathon PR is 3:22:43 (Nov 2024), and the block's mileage and long runs have not been done yet, so treat 3:10 as an upper bound on current form, not a target. The marathon goal is set after the 21 Mar half.</li>
+<li>The treadmill conversion uses the ACSM incline formula and your 1.7% overread against Stryd. The estimate updates after the Friel test (9 Dec), the 19 Dec parkrun and the 6 Feb 5k.</li>
+</ul></div></div>
+
+  </section>
+</main>
+
+<script>document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.pane').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')})</script>
+<script>
+(function(){
+var KEY='marathon-ticks-v1',st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+var cells=[];
+function reg(td,id){
+  if(!td.textContent.trim())return;
+  var cb=document.createElement('input');cb.type='checkbox';cb.className='tk';cb.setAttribute('aria-label','Done');
+  cb.checked=!!st[id];td.classList.toggle('done',cb.checked);
+  cb.onchange=function(){if(cb.checked)st[id]=1;else delete st[id];td.classList.toggle('done',cb.checked);save();count()};
+  td.insertBefore(cb,td.firstChild);cells.push(cb);
+}
+document.querySelectorAll('#b tbody tr').forEach(function(tr,i){reg(tr.children[1],'b'+i)});
+var t=document.querySelectorAll('#p table')[1];
+t.querySelectorAll('tbody tr').forEach(function(tr,i){
+  for(var d=1;d<=7;d++){var td=tr.children[d];if(td&&td.tagName==='TD')reg(td,'p'+i+'-'+d)}
+});
+function bar(id){var p=document.createElement('div');p.className='prog';p.id='pr'+id;document.getElementById(id).insertBefore(p,document.getElementById(id).querySelector('.sub').nextSibling);return p}
+var pb=bar('b'),pp=bar('p');
+function count(){
+  [['b',pb],['p',pp]].forEach(function(x){
+    var boxes=document.querySelectorAll('#'+x[0]+' .tk'),n=0;boxes.forEach(function(b){if(b.checked)n++});
+    x[1].innerHTML=n+' of '+boxes.length+' sessions done ('+Math.round(100*n/boxes.length)+'%)<button>Reset</button>';
+    x[1].querySelector('button').onclick=function(){if(confirm('Clear all ticks in this tab?')){boxes.forEach(function(b){if(b.checked){b.checked=false;b.onchange()}})}};
+  });
+}
+count();
+})();
+</script>
+
+<script>
+(function () {
+  var btn = document.getElementById("themebtn"), order = ["system", "light", "dark"], names = { system: "auto", light: "light", dark: "dark" };
+  function apply(t) {
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    btn.setAttribute("data-mode", t);
+    btn.setAttribute("aria-label", "Theme: " + names[t] + ". Click to change.");
+    btn.title = "Theme: " + names[t];
+  }
+  var saved = "system";
+  try { saved = localStorage.getItem("theme-pref") || "system"; } catch (e) {}
+  if (order.indexOf(saved) < 0) saved = "system";
+  apply(saved);
+  btn.addEventListener("click", function () {
+    var t = order[(order.indexOf(btn.getAttribute("data-mode")) + 1) % order.length];
+    apply(t);
+    try { localStorage.setItem("theme-pref", t); } catch (e) {}
+  });
+})();
+</script>
