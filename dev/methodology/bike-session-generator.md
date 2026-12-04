@@ -19,4 +19,6 @@ Bike sessions in watts from a bike FTP. Added 2026-10-30. Built to the author's 
 
 FTP must be 50 to 600 W. Not adjusted for heat, hills, fatigue, cadence or indoor versus outdoor. FTP is saved in this browser only (key `bsg`).
 
+VO2max, 2026-12-04, second addition (first put under Over-unders, moved at P's request because the 85% lower segment is not near FTP): 20 min continuous, 10 x (1 min at 85% + 1 min at 120%), no recovery rows (P described it as a classic Copeland session and as close to an all-out effort; the attribution and the percentages are as P gave them and are not checked against the book). TSS from average power per half: 10 min at 85% and 10 min at 120% give about 36 TSS at any FTP, which understates the load of the 120% minutes the same way as the surge set.
+
 The surge set's TSS, worked from average power, understates its load: the 15s efforts at 115% count at the block's mean power only.

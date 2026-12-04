@@ -151,11 +151,12 @@ td.w { font-weight: 600; white-space: nowrap; }
       { l: "3 × 12 min", n: 3, min: 12, pw: [0.97, 1.03], rec: 6 },
       { l: "2 × 15 min", n: 2, min: 15, pw: [0.95, 1.02], rec: 8 },
       { l: "2 × 20 min", n: 2, min: 20, pw: [0.95, 1.00], rec: 10 } ] },
-    { id: "v2", name: "VO2max", desc: "Hard reps with recovery equal to the work, at 50% of FTP.", sets: [
+    { id: "v2", name: "VO2max", desc: "Hard reps with recovery equal to the work, at 50% of FTP. The 85% / 120% set is one continuous block with no recovery.", sets: [
       { l: "5 × 3 min", n: 5, min: 3, pw: [1.12, 1.20], rec: 3, rpw: [0.5, 0.5] },
       { l: "6 × 3 min", n: 6, min: 3, pw: [1.12, 1.20], rec: 3, rpw: [0.5, 0.5] },
       { l: "5 × 4 min", n: 5, min: 4, pw: [1.08, 1.15], rec: 4, rpw: [0.5, 0.5] },
-      { l: "5 × 5 min", n: 5, min: 5, pw: [1.06, 1.12], rec: 5, rpw: [0.5, 0.5] } ] },
+      { l: "5 × 5 min", n: 5, min: 5, pw: [1.06, 1.12], rec: 5, rpw: [0.5, 0.5] },
+      { l: "20 min continuous, 1 min at 85% / 1 min at 120%", n: 1, min: 20, rec: 0, ou: { under: 1, over: 1, up: 0.85, op: 1.20 } } ] },
     { id: "ou", name: "Over-unders", desc: "Blocks that alternate a lower and a higher power, with easy spinning between blocks (about a third of the block length). The 80% valley set sits nearer sweet spot, and the surge set adds 15s efforts at 115%.", sets: [
       { l: "3 × 12 min blocks", n: 3, min: 12, rec: 4, ou: { under: 3, over: 1, up: 0.95, op: 1.05 } },
       { l: "2 × 20 min blocks", n: 2, min: 20, rec: 7, ou: { under: 4, over: 1, up: 0.95, op: 1.05 } },
@@ -197,9 +198,10 @@ td.w { font-weight: 600; white-space: nowrap; }
     else {
       if (s.ou) {
         var cyc = s.ou.under + s.ou.over, k = Math.round(s.min / cyc);
-        rows.push({ lbl: s.n + " × " + s.min + " min blocks, each " + k + " × (" + dur(s.ou.under) + " at " + pct(s.ou.up) + " + " + dur(s.ou.over) + " at " + pct(s.ou.op) + ")", min: s.n * s.min, pw: null, parts: [{ min: s.n * k * s.ou.under, pw: [s.ou.up, s.ou.up] }, { min: s.n * k * s.ou.over, pw: [s.ou.op, s.ou.op] }], show: [s.ou.up, s.ou.op] });
+        var pat = k + " × (" + dur(s.ou.under) + " at " + pct(s.ou.up) + " + " + dur(s.ou.over) + " at " + pct(s.ou.op) + ")";
+        rows.push({ lbl: s.n === 1 ? pat + ", continuous" : s.n + " × " + s.min + " min blocks, each " + pat, min: s.n * s.min, pw: null, parts: [{ min: s.n * k * s.ou.under, pw: [s.ou.up, s.ou.up] }, { min: s.n * k * s.ou.over, pw: [s.ou.op, s.ou.op] }], show: [s.ou.up, s.ou.op] });
       } else rows.push({ lbl: s.n + " × " + s.min + " min", min: s.n * s.min, pw: s.pw });
-      rows.push({ lbl: (s.n - 1) + " × " + s.rec + " min recovery between", min: (s.n - 1) * s.rec, pw: s.rpw || REC });
+      if (s.n > 1) rows.push({ lbl: (s.n - 1) + " × " + s.rec + " min recovery between", min: (s.n - 1) * s.rec, pw: s.rpw || REC });
     }
     if (cd > 0) rows.push({ lbl: "Cool-down", min: cd, pw: DEF.cool });
     return rows;
