@@ -17,3 +17,13 @@ Clicking a session turns it green and clicking again clears it. Marks are saved 
 ## Fitness estimate
 
 A 5k estimate triangulated from the Race Prediction Calculator (mile, 3k and 10k results), the Sub-Threshold Trend Tracker, the 5k PR and watch predictions (Garmin, Runalyze, Stryd). The central value excludes the Stryd outlier. Marathon figures are calculator outputs at 40 and 50 miles a week.
+
+## Volume to Riga tab (2026-12-07)
+
+The marathon moved from Enschede (11 Apr 2027) to Riga (16 May 2027), and the author asked for a straight-line rise in weekly running minutes to the peak week. The tab lists 22 weeks from Mon 7 Dec 2026 to Mon 3 May 2027, plus marathon week (Mon 10 May, not modelled). The Bridge and 15-week plan tabs are unchanged and still follow the Enschede dates.
+
+- Start values are from the week of 30 Nov (intervals.icu): 270 minutes of running, of which 92 minutes were sub-threshold reps, so 178 minutes are easy. Easy means all running except the reps and so includes warm-up and cool-down.
+- End values are the author's targets: sub-T 136 minutes (Copeland's figure for his week 14) and easy 405 minutes, from three 60 minute easy runs, 60 minutes of easy running as warm-up and cool-down and a 2:45 long run. By the author's figures Copeland's peak easy time is 330 minutes plus 60 of warm-up and cool-down, which is 390.
+- Both series rise by equal steps over the 21 intervals (easy 10.8 minutes a week, sub-T 2.1). Week 9 (Mon 1 Feb) is Copeland's week 1, and week 22 (Mon 3 May) is his week 14.
+- TSS = 0.65 x easy minutes + 1.4 x sub-T minutes, where 1.4 is derived from the 3x10 session (53 TSS) after taking off its warm-up and cool-down at 0.65. The model gives 244 for the week of 30 Nov, and intervals.icu showed 236, so it runs about 3% high. CTL and ATL start at 39 and 32 (intervals.icu, 6 Dec) with the 42 and 7 day updates used elsewhere on the page.
+- Ski, swim, races and rest days are not modelled, and week 3 is the ski week, so that row is nominal.
