@@ -82,6 +82,7 @@ a { color: var(--accent); }
         <select id="act">
           <option value="bike" selected>Bike</option>
           <option value="row">Rower</option>
+          <option value="swim">Swim</option>
           <option value="hr">Other (heart rate)</option>
           <option value="walk">Treadmill walking</option>
         </select>
@@ -114,6 +115,16 @@ a { color: var(--accent); }
         <input id="rthr" type="text" inputmode="text" autocomplete="off" value="" placeholder="blank: 2k + 15 s">
       </label>
       <p class="note" style="grid-column: 1 / -1">With a colon the box is read as time (2k time, or split per 500m). A plain number is read as watts. Threshold defaults to your 2k split + 15 s.</p>
+    </div>
+
+    <div class="fields grp" data-act="swim" hidden>
+      <label>CSS pace per 100 m
+        <input id="scss" type="text" inputmode="text" autocomplete="off" value="1:40" placeholder="1:40">
+      </label>
+      <label>Distance swum (m)
+        <input id="sdist" type="number" inputmode="decimal" min="100" max="20000" step="50" value="2500">
+      </label>
+      <p class="note" style="grid-column: 1 / -1">CSS is your critical swim speed, from a 400 m and a 200 m time trial (see the Swim Session Generator). The session pace is the duration divided by the distance, so rests inside the duration slow it. For a set with rests, the Swim Session Generator scores each block on its own.</p>
     </div>
 
     <div class="fields grp" data-act="hr" hidden>
@@ -169,9 +180,10 @@ a { color: var(--accent); }
 
   <section class="method">
     <h2>How this is calculated</h2>
-    <p>TSS = hours × (intensity factor)² × 100, as for running. The intensity factor depends on the activity.</p>
+    <p>TSS = hours × (intensity factor)² × 100, as for running, except for swimming, where the intensity factor is cubed. The intensity factor depends on the activity.</p>
     <p>Bike: average power ÷ your bike FTP. Checks: FTP is the power you can hold for about an hour, so an hour or more more than 5% above it is rejected. Between 20 minutes and an hour, a warning appears above the all-out power this FTP predicts (FTP is commonly taken as about 95% of 20-minute power; the curve between the two points is my interpolation).</p>
     <p>Rower: watts from the Concept2 formula, 2.80 ÷ (split in seconds per metre)³. Threshold is the 2k split plus 15 seconds, from Paul's law (add 5 seconds per 500m for each doubling of distance, so 16k is 2k + 15, about an hour for most rowers), or a threshold you enter as a split or in watts. Every rower box takes either: with a colon it is read as a time, a plain number as watts. Checks: a session longer than your 2k can't average more than your 2k watts (rejected), and one above the all-out power Paul's law predicts for that length gets a warning. The intensity factor is session watts ÷ threshold watts. Power is used, not pace, because boat speed rises with the cube root of power.</p>
+    <p>Swim: intensity factor = your CSS pace per 100 m ÷ the session's average pace per 100 m, and TSS = hours × (intensity factor)³ × 100. TrainingPeaks suggests cubing instead of squaring because the water's resistance makes the stress of swimming rise faster with speed than running's does; other tools use the square, which scores a swim lower. CSS, the critical swim speed, is the distance difference divided by the time difference of a 400 m and a 200 m time trial, and TrainingPeaks says it comes out close to a 60-minute test pace. Checks mirror the heart-rate ones: an hour or more more than 5% faster than CSS is rejected, and from 20 minutes up a warning appears. I have not checked the cube against swim data, and the 20-minute and 60-minute cut-offs are my choice.</p>
     <p>Other (heart rate): for the elliptical, Stairmaster or any activity without a power or pace measure. Intensity = (average HR − resting HR) ÷ (threshold HR − resting HR), squared. This is my formula and a placeholder, not validated. Checks: threshold heart rate is about what you can hold for an hour, so an hour or more with an average more than 5% of your heart rate reserve above it is rejected. From 20 minutes up, the same excess gets a warning. Below 20 minutes there is no check.</p>
     <p>Treadmill walking: the ACSM walking equation gives the flat-run speed with the same oxygen cost; TSS is then scored against your threshold pace as for a run. See the Treadmill Flat Equivalent page.</p>
     <p>Counts towards CTL: the raw TSS times a percentage, 80 by default. Copeland says cycling should run 20 to 30% longer than running for similar aerobic benefit (Norwegian Singles Method, p. 174), which is about 77 to 83%. He gives nothing for other activities, so 80% is a placeholder for all of them.</p>
@@ -248,7 +260,7 @@ a { color: var(--accent); }
   }
   /*@@CORE-END@@*/
   var SITE = false;   // set to true in the hosted site build, where the Run Load Planner sits next to this page
-  var IDS = ["act", "dur", "cnt", "bpow", "ftp", "r2k", "rval", "rthr", "hr", "hrr", "hrt", "wsp", "wun", "wgr", "wthr", "wrun", "wxt"];
+  var IDS = ["act", "dur", "cnt", "bpow", "ftp", "r2k", "rval", "rthr", "hr", "hrr", "hrt", "wsp", "wun", "wgr", "wthr", "scss", "sdist", "wrun", "wxt"];
   function save() { try { var o = {}; IDS.forEach(function (i) { o[i] = $(i).value; }); localStorage.setItem("xtss", JSON.stringify(o)); } catch (e) {} }
   function restore() {
     try {
@@ -267,7 +279,7 @@ a { color: var(--accent); }
   function num(id) { var v = ($(id).value || "").trim(); return v === "" || !/^\d+(\.\d+)?$/.test(v) ? NaN : Number(v); }
   function r1(x) { return (Math.round(x * 10) / 10).toString(); }
   var MAX_IF = 1.5;
-  var ACT_NAME = { bike: "Bike", row: "Row", hr: "Session", walk: "Walk" };
+  var ACT_NAME = { bike: "Bike", row: "Row", swim: "Swim", hr: "Session", walk: "Walk" };
 
   function update() {
     $("err").hidden = true;
@@ -337,6 +349,18 @@ a { color: var(--accent); }
         if (w > wmax * 1.05) note = (note ? note + " " : "") + "Check the session value: " + Math.round(w) + " W is above the all-out power this 2k predicts for " + dur + " minutes (about " + Math.round(wmax) + " W, from Paul's law).";
       }
       IF = w / wthr; kv = "<div><b>" + Math.round(w) + "</b><span>Average watts</span></div><div><b>" + Math.round(wthr) + "</b><span>Threshold watts</span></div>";
+    } else if (act === "swim") {
+      var csv = ($("scss").value || "").trim(), cm = /^(\d{1,2}):([0-5]\d(?:\.\d)?)$/.exec(csv), dm = num("sdist");
+      var css = cm ? Number(cm[1]) * 60 + Number(cm[2]) : null;
+      if (css === null || css < 55 || css > 180) return fail("Enter your CSS pace per 100 m between 0:55 and 3:00, like 1:40.");
+      if (!(dm >= 100 && dm <= 20000)) return fail("Enter the distance swum between 100 and 20000 m.");
+      var spd = dur * 60 / dm * 100;   // seconds per 100 m
+      if (spd < 35) return fail("That is " + mmss(spd) + " per 100 m, faster than anyone swims. Check the distance and the duration.");
+      IF = css / spd;
+      if (dur >= 60 && IF > 1.05) return fail("An average pace of " + mmss(spd) + " per 100 m for " + dur + " minutes is faster than your CSS (" + mmss(css) + "), which is close to the pace you can hold for an hour. Check the CSS or the session.");
+      if (dur >= 20 && IF > 1.05) note = "Check the session value: " + mmss(spd) + " per 100 m for " + dur + " minutes is faster than your CSS (" + mmss(css) + "). That is possible for a hard effort but not a steady one.";
+      note = (note ? note + " " : "") + "Swim intensity is cubed, as TrainingPeaks suggests for swimming.";
+      kv = "<div><b>" + mmss(spd) + "</b><span>Average pace, /100 m</span></div><div><b>" + mmss(css) + "</b><span>CSS pace, /100 m</span></div>";
     } else if (act === "hr") {
       var hr = num("hr"), rest = num("hrr"), lt = num("hrt");
       if (!(rest >= 30 && rest <= 100)) return fail("Enter a resting heart rate between 30 and 100.");
@@ -361,7 +385,7 @@ a { color: var(--accent); }
       if (kmh > 6.4) note = (note ? note + " " : "") + "ACSM states its walking equation for about 3 to 6 km/h; above that the result is less reliable.";
     }
     if (!(IF > 0) || IF > MAX_IF) return fail("That works out to " + Math.round(IF * 100) + "% of threshold intensity, above " + Math.round(MAX_IF * 100) + "%. Check the inputs.");
-    var tss = h * IF * IF * 100, counted = tss * cnt / 100;
+    var tss = h * (act === "swim" ? IF * IF * IF : IF * IF) * 100, counted = tss * cnt / 100;
     $("tss").textContent = r1(tss);
     $("kv").innerHTML = "<div><b>" + r1(counted) + "</b><span>Counts towards CTL</span></div><div><b>" + Math.round(IF * 100) + "%</b><span>Intensity factor</span></div>" + kv;
     $("note").hidden = note === ""; $("note").textContent = note;

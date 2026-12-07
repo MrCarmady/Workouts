@@ -10,6 +10,7 @@ Training stress for non-running sessions, with the share that counts towards CTL
 | Bike IF = average power / FTP | Standard |
 | Concept2 watts = 2.80 / (seconds per metre)^3 | Concept2's published pace-to-watts formula |
 | Rower threshold = 2k split + 15 s per 500m | Author's use of Paul's law (see the Rower section); a rule of thumb, not checked against data |
+| Swim: TSS = hours x (CSS pace / session pace)^3 x 100 (added 2026-12-07) | TrainingPeaks suggests cubing the swim intensity factor (article "Calculating Swimming TSS Score"); other tools use the square. Not checked against swim data. Session pace is the duration divided by the distance, so rests inside the duration slow it |
 | Heart-rate intensity from heart rate reserve | My formula, a placeholder, not validated |
 | Treadmill walking via the ACSM walking equation | Published equation; the TSS step is derived here |
 | 80% counts towards CTL, for every activity | Copeland's rough guide for the bike; a placeholder for the others |
@@ -28,6 +29,10 @@ Gym bike power displays can be inaccurate. TSS is relative to your own FTP on th
 ## Bike checks (2026-10-20)
 
 FTP is the power held for about an hour, so a session of 60 minutes or more averaging more than 5% above FTP is rejected (P found 60 min at 290 W with a 250 W FTP accepted). From 20 minutes up, a warning (not a block) appears when the average is more than 5% above an all-out ceiling that runs through FTP at 60 minutes and FTP / 0.95 at 20 minutes (power law, exponent ln(1/0.95) / ln 3, about 0.047). The 95% rule is the commonly cited FTP rule of thumb, not checked here; the 5% tolerances and the interpolation are my choices. Below 20 minutes there is no check beyond the IF limit of 1.5.
+
+## Swim (2026-12-07)
+
+Inputs: CSS pace per 100 m (m:ss, 0:55 to 3:00), distance swum (100 to 20000 m) and the shared duration. Session pace = duration x 60 / distance x 100. IF = CSS pace / session pace, and TSS = hours x IF^3 x 100. Checks mirror the heart-rate ones: a session of 60 minutes or more with IF above 1.05 is rejected (TrainingPeaks says CSS is close to a 60-minute test pace), and from 20 minutes up the same excess gives a warning. The 5% tolerance and the 20 and 60 minute cut-offs are my choices, and a pace faster than 0:35 per 100 m is rejected. The overall IF limit of 1.5 applies. The Swim Session Generator scores each block of a set on its own, with rests at zero.
 
 ## Heart-rate checks (2026-10-20)
 
