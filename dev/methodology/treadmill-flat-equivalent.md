@@ -8,6 +8,7 @@ Takes a treadmill belt speed and incline and returns the flat-ground pace with t
 |---|---|
 | ACSM running equation | Published |
 | Flat equivalent from setting the oxygen costs equal | Derived here from the equation |
+| Larger vertical coefficient above 6% incline (0.9 rising to 1.1 at 15%) | Chosen here, fitted by hand to two of the author's observations (2026-12-08) |
 | No wind or treadmill offset | Chosen here |
 | Display error default of 1.7% | One measurement, my treadmill against a Stryd footpod |
 | Input limits (5 to 25km/h, 0 to 20% incline) | Chosen here, not taken from ACSM |
@@ -32,6 +33,40 @@ So each 1% of incline adds 4.5% to the flat-equivalent speed, independent of spe
 ```
 flat pace = belt pace / (1 + 4.5 * G)
 ```
+
+## Larger incline term above 6% (P, 2026-12-08)
+
+The page raises the ACSM vertical coefficient from 0.9 to 1.1 between 6% and 15% incline, linearly, and holds it at 1.1 above 15%. Below 6% the result is the ACSM equation unchanged. The factor is:
+
+```
+k(G) = 0.9 + 0.2 * clamp((G - 0.06) / 0.09, 0, 1)
+flat speed = belt speed * (1 + 5 * k(G) * G)
+```
+
+At or below 6% this is `1 + 4.5 * G`. At 15% it is `1 + 5.5 * G`.
+
+Why:
+
+- P could hold 4:19/km on the flat with no trouble, but found 8.3km/h at 15%, which the ACSM equation scores as 4:19/km, a hard effort.
+- Minetti et al. (2002) cost of running on slopes, as a polynomial in gradient, gives 2.06 times the flat cost at 15%. The ACSM equation gives 1.675 times. This comparison was calculated by the author and is not taken from a table in the paper.
+- A flat coefficient of 1.1 at all inclines was tried first and rejected. P ran 3 x 10 min at 6% (belt 11.2 to 11.6km/h, 5:19, 5:15 and 5:11/km, HR 163, 168 and 172 against an LTHR of about 184) and found it comfortable. The ACSM equation scores those reps as 4:11, 4:08 and 4:05/km flat, slower than his 4:03 threshold. A flat 1.1 would score them as 4:00, 3:57 and 3:54, faster than threshold.
+- The 6% knee and the 1.1 value at 15% are the author's choice to fit those two observations. They are not published values, and one session and one impression do not validate them. The Minetti comparison suggests a larger correction at 6 to 8% than this ramp applies; P's 6% session did not support that.
+- Above 15% the coefficient is held, not extrapolated, which errs on the easy side.
+
+Effect on the flat equivalent (belt speed unchanged), from the same calculation:
+
+| Setting | ACSM | Ramped |
+|---|---|---|
+| 12km/h at 4% | 4:14 | 4:14 |
+| 11km/h at 6% | 4:18 | 4:18 |
+| 10km/h at 8.5% | 4:20 | 4:16 |
+| 10km/h at 10% | 4:08 | 4:01 |
+| 9km/h at 12% | 4:20 | 4:07 |
+| 8.3km/h at 15% | 4:19 | 3:58 |
+
+For a given flat target the belt speed is lower than under ACSM by 1.7% at 8.5%, 3.0% at 10%, 4.9% at 12% and 8.2% at 15%.
+
+The walking equation is unchanged.
 
 ## Conversions
 
@@ -81,9 +116,11 @@ These comparisons come from calculations I ran over belt speeds of about 5 to 12
 With the box ticked, you enter the flat pace you want. Changing the incline sets the belt speed, and changing the belt speed sets the incline:
 
 ```
-true belt speed = flat speed / (1 + 4.5 * grade)
+true belt speed = flat speed / f(grade)
 display speed   = true belt speed * (1 + display error)
 ```
+
+Here `f(grade)` is `1 + 5 * k(G) * G` for running (see the section on the larger incline term) and `0.5 + 9 * G` for walking. The page inverts it for the incline when you edit the belt speed.
 
 Speeds are rounded to 0.1 and inclines to 0.1, so the flat pace shown in the result can differ from the target by a second or two. A belt speed faster than the flat pace, or one needing more than 20% incline, is refused.
 

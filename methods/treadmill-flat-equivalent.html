@@ -69,6 +69,10 @@ a { color:var(--accent); }
 <td>Derived here from the equation</td>
 </tr>
 <tr>
+<td>Larger vertical coefficient above 6% incline (0.9 rising to 1.1 at 15%)</td>
+<td>Chosen here, fitted by hand to two of the author's observations (2026-12-08)</td>
+</tr>
+<tr>
 <td>No wind or treadmill offset</td>
 <td>Chosen here</td>
 </tr>
@@ -93,6 +97,64 @@ S_flat = S * (1 + 4.5 * G)
 <p>So each 1% of incline adds 4.5% to the flat-equivalent speed, independent of speed. In pace terms:</p>
 <pre><code>flat pace = belt pace / (1 + 4.5 * G)
 </code></pre>
+<h2>Larger incline term above 6% (P, 2026-12-08)</h2>
+<p>The page raises the ACSM vertical coefficient from 0.9 to 1.1 between 6% and 15% incline, linearly, and holds it at 1.1 above 15%. Below 6% the result is the ACSM equation unchanged. The factor is:</p>
+<pre><code>k(G) = 0.9 + 0.2 * clamp((G - 0.06) / 0.09, 0, 1)
+flat speed = belt speed * (1 + 5 * k(G) * G)
+</code></pre>
+<p>At or below 6% this is <code>1 + 4.5 * G</code>. At 15% it is <code>1 + 5.5 * G</code>.</p>
+<p>Why:</p>
+<ul>
+<li>P could hold 4:19/km on the flat with no trouble, but found 8.3km/h at 15%, which the ACSM equation scores as 4:19/km, a hard effort.</li>
+<li>Minetti et al. (2002) cost of running on slopes, as a polynomial in gradient, gives 2.06 times the flat cost at 15%. The ACSM equation gives 1.675 times. This comparison was calculated by the author and is not taken from a table in the paper.</li>
+<li>A flat coefficient of 1.1 at all inclines was tried first and rejected. P ran 3 x 10 min at 6% (belt 11.2 to 11.6km/h, 5:19, 5:15 and 5:11/km, HR 163, 168 and 172 against an LTHR of about 184) and found it comfortable. The ACSM equation scores those reps as 4:11, 4:08 and 4:05/km flat, slower than his 4:03 threshold. A flat 1.1 would score them as 4:00, 3:57 and 3:54, faster than threshold.</li>
+<li>The 6% knee and the 1.1 value at 15% are the author's choice to fit those two observations. They are not published values, and one session and one impression do not validate them. The Minetti comparison suggests a larger correction at 6 to 8% than this ramp applies; P's 6% session did not support that.</li>
+<li>Above 15% the coefficient is held, not extrapolated, which errs on the easy side.</li>
+</ul>
+<p>Effect on the flat equivalent (belt speed unchanged), from the same calculation:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>ACSM</th>
+<th>Ramped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12km/h at 4%</td>
+<td>4:14</td>
+<td>4:14</td>
+</tr>
+<tr>
+<td>11km/h at 6%</td>
+<td>4:18</td>
+<td>4:18</td>
+</tr>
+<tr>
+<td>10km/h at 8.5%</td>
+<td>4:20</td>
+<td>4:16</td>
+</tr>
+<tr>
+<td>10km/h at 10%</td>
+<td>4:08</td>
+<td>4:01</td>
+</tr>
+<tr>
+<td>9km/h at 12%</td>
+<td>4:20</td>
+<td>4:07</td>
+</tr>
+<tr>
+<td>8.3km/h at 15%</td>
+<td>4:19</td>
+<td>3:58</td>
+</tr>
+</tbody>
+</table>
+<p>For a given flat target the belt speed is lower than under ACSM by 1.7% at 8.5%, 3.0% at 10%, 4.9% at 12% and 8.2% at 15%.</p>
+<p>The walking equation is unchanged.</p>
 <h2>Conversions</h2>
 <ul>
 <li>Speed in mph is converted to km/h by multiplying by 1.609344.</li>
@@ -134,9 +196,10 @@ S_flat = S * (1 + 4.5 * G)
 </ul>
 <h2>Hold the flat-equivalent pace</h2>
 <p>With the box ticked, you enter the flat pace you want. Changing the incline sets the belt speed, and changing the belt speed sets the incline:</p>
-<pre><code>true belt speed = flat speed / (1 + 4.5 * grade)
+<pre><code>true belt speed = flat speed / f(grade)
 display speed   = true belt speed * (1 + display error)
 </code></pre>
+<p>Here <code>f(grade)</code> is <code>1 + 5 * k(G) * G</code> for running (see the section on the larger incline term) and <code>0.5 + 9 * G</code> for walking. The page inverts it for the incline when you edit the belt speed.</p>
 <p>Speeds are rounded to 0.1 and inclines to 0.1, so the flat pace shown in the result can differ from the target by a second or two. A belt speed faster than the flat pace, or one needing more than 20% incline, is refused.</p>
 <h2>Walking mode and TSS (2026-10-19)</h2>
 <p>An Activity switch (Running or Walking). Walking uses the ACSM walking equation:</p>

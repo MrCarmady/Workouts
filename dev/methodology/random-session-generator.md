@@ -44,7 +44,7 @@ Because the coin flip is first, Sub-Threshold sessions come up about half the ti
 
 ## Treadmill incline (P, 2026-11-23)
 
-Same optional incline box as the Classic Session Generator (belt pace, belt distance and belt speed; see its methodology). Does not change which session is drawn, its times or its TSS.
+Same optional incline box as the Classic Session Generator (belt pace, belt distance and belt speed; see its methodology). From 2026-12-08 it uses the same ramped factor above 6% incline. Does not change which session is drawn, its times or its TSS.
 
 ## Units (P, 2026-11-24)
 

@@ -137,7 +137,7 @@ a { color: var(--accent); }
 
   <section class="method">
     <h2>How this is calculated</h2>
-    <p>Running: ACSM running equation, VO2 = 0.2·S + 0.9·S·G + 3.5 (S in m/min, G as a fraction). Setting the oxygen cost equal to a flat run gives flat speed = belt speed × (1 + 4.5·G).</p>
+    <p>Running: ACSM running equation, VO2 = 0.2·S + 0.9·S·G + 3.5 (S in m/min, G as a fraction). Setting the oxygen cost equal to a flat run gives flat speed = belt speed × (1 + 4.5·G). Above 6% incline the vertical coefficient 0.9 is raised linearly to 1.1 at 15% and held at 1.1 above that, so the factor is 1 + 5.5·G at 15%. ACSM tends to understate the cost of steep running.</p>
     <p>Walking: ACSM walking equation, VO2 = 0.1·S + 1.8·S·G + 3.5. The same step gives flat-run speed = belt speed × (0.5 + 9·G). Example: 3 mph at 12% is about 28.9 ml/kg/min, the cost of running at about 7:52/km on the flat. ACSM states the walking equation for roughly 3 to 6 km/h; above that, treat the result as less reliable. Handrail use lowers the real cost and is not modelled.</p>
     <p>TSS: duration in hours × (threshold pace ÷ flat-equivalent pace)² × 100, the same formula as the running calculators. Blank threshold uses the race result saved on the other pages (16km race pace). This scores the aerobic load. It does not measure the muscle damage or impact of the activity, which differ from running.</p>
   </section>
@@ -213,9 +213,19 @@ a { color: var(--accent); }
   }
   /*@@CORE-END@@*/
   function profGet() { try { return JSON.parse(localStorage.getItem("tt-profile") || "null") || {}; } catch (e) { return {}; } }
-  var LIM = { run: { lo: 5, hi: 25, base: 1, slope: 4.5 }, walk: { lo: 2, hi: 8, base: 0.5, slope: 9 } };
+  var LIM = { run: { lo: 5, hi: 25 }, walk: { lo: 2, hi: 8 } };
   function walking() { return $("mode").value === "walk"; }
-  function fac(g) { var L = LIM[walking() ? "walk" : "run"]; return L.base + L.slope * g / 100; }   // flat speed = true belt speed x fac(grade)
+  // Running incline factor: belt speed = flat speed / runFac(G), G as a fraction. ACSM running equation with its vertical coefficient (0.9) raised linearly from 6% to 1.1 at 15% grade and held at 1.1 above. At or below 6% it equals 1 + 4.5 x G.
+  function runFac(g) { return 1 + 5 * (0.9 + 0.2 * Math.min(Math.max((g - 0.06) / 0.09, 0), 1)) * g; }
+  function fac(g) { return walking() ? 0.5 + 9 * g / 100 : runFac(g / 100); }   // flat speed = true belt speed x fac(grade in percent)
+  // Inverse of fac: grade in percent for a flat-speed / belt-speed ratio f.
+  function gradeFor(f) {
+    if (walking()) return (f - 0.5) / 9 * 100;
+    if (f <= 1.27) return (f - 1) / 4.5 * 100;
+    if (f >= 1.825) return (f - 1) / 5.5 * 100;
+    var a = 5 * 0.2 / 0.09, b = 4.5 - 0.06 * a;
+    return (-b + Math.sqrt(b * b + 4 * a * (f - 1))) / (2 * a) * 100;
+  }
 
   function save() {
     try { localStorage.setItem("tt-tread-cal", $("cal").value); } catch (e) {}
@@ -244,7 +254,7 @@ a { color: var(--accent); }
     var s = Number(p[0]) * 60 + Number(p[1]);
     return s > 0 ? s : null;
   }
-  // With the pace held, flat speed = true belt speed x (1 + 4.5 x grade). Editing one of incline and speed sets the other.
+  // With the pace held, flat speed = true belt speed x fac(grade). Editing one of incline and speed sets the other.
   function sync(src) {
     $("lbTarget").hidden = !$("lock").checked;
     if (!$("lock").checked) return null;
@@ -254,7 +264,7 @@ a { color: var(--accent); }
     var flat = 3600 / tp, unit = $("unit").value, k = 1 + cal / 100, LM = LIM[walking() ? "walk" : "run"];
     if (src === "speed") {
       var v = parseFloat($("speed").value); if (isNaN(v) || v <= 0) return null;
-      var kmh = (unit === "mph" ? v * MILE : v) / k, g = (flat / kmh - LM.base) / LM.slope * 100;
+      var kmh = (unit === "mph" ? v * MILE : v) / k, g = gradeFor(flat / kmh);
       if (g < 0 || g > 20) return g < 0 ? "That belt speed is faster than the flat pace. Lower it." : "That belt speed needs more than 20% incline.";
       $("grade").value = (Math.round(g * 10) / 10).toString();
     } else {
@@ -275,7 +285,7 @@ a { color: var(--accent); }
     var LM = LIM[walking() ? "walk" : "run"];
     if (isNaN(v) || shown < LM.lo || shown > LM.hi) return fail("Enter a belt speed between " + LM.lo + " and " + LM.hi + "km/h (" + (LM.lo / MILE).toFixed(1) + " to " + (LM.hi / MILE).toFixed(1) + " mph).");
     if (isNaN(g) || g < 0 || g > 20) return fail("Enter an incline between 0 and 20%.");
-    // ACSM running: VO2 = 0.2*S + 0.9*S*G + 3.5, so S_flat = S*(1 + 4.5*G). Walking: VO2 = 0.1*S + 1.8*S*G + 3.5, so S_flat = S*(0.5 + 9*G).
+    // ACSM running: VO2 = 0.2*S + 0.9*S*G + 3.5, so S_flat = S*(1 + 4.5*G) up to 6%, with the 0.9 raised to 1.1 at 15% (runFac). Walking: VO2 = 0.1*S + 1.8*S*G + 3.5, so S_flat = S*(0.5 + 9*G).
     var flat = kmh * fac(g);
     $("pk").textContent = mmss(3600 / flat);
     $("kv").innerHTML =
@@ -309,7 +319,7 @@ a { color: var(--accent); }
   $("lock").addEventListener("change", function () {
     if ($("lock").checked) {   // start from the pace shown now
       var u = $("unit").value, v = parseFloat($("speed").value), g = parseFloat($("grade").value), c = parseFloat($("cal").value);
-      if (!isNaN(v) && !isNaN(g) && !isNaN(c) && v > 0) { var fl = (u === "mph" ? v * MILE : v) / (1 + c / 100) * (1 + 4.5 * g / 100); $("target").value = mmss(3600 / fl); }
+      if (!isNaN(v) && !isNaN(g) && !isNaN(c) && v > 0) { var fl = (u === "mph" ? v * MILE : v) / (1 + c / 100) * fac(g); $("target").value = mmss(3600 / fl); }
     }
     $("lbTarget").hidden = !$("lock").checked; save(); update();
   });

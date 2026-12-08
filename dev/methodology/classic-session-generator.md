@@ -96,6 +96,8 @@ Six sessions added from Tables 4.1 to 4.4 of Daniels' Running Formula, which P p
 
 ## Treadmill incline (P, 2026-11-23)
 
+Change 2026-12-08: f is no longer 1 + 4.5 × grade above 6% incline. The page uses the ramped ACSM factor described in the Treadmill Flat Equivalent methodology: 1 + 5 × k × grade, with the vertical coefficient k at 0.9 up to 6%, rising linearly to 1.1 at 15%. Results at or below 6% are unchanged. The ramp is my fit to two of P's observations, not a published value.
+
 Optional incline box (0 to 15%, blank = flat). When set, the table shows what the treadmill shows (changed the same day after P found flat-equivalent paces confusing beside the belt speed). With f = 1 + 4.5 × grade, the ACSM running equation used by the Treadmill Flat Equivalent page: belt pace = flat pace × f, belt distance = flat distance ÷ f, and an added column gives belt speed in km/h = flat speed ÷ f. Times and TSS are the flat figures. Row labels that name a distance (for example "Jog 400m") keep the flat distance. Rows without a pace show a dash. Clear the box to see the flat figures. The incline is saved in the shared profile. The 15% limit matches the Sub-Threshold Session Generator and is my choice, not an ACSM limit.
 
 ## Units (P, 2026-11-24)

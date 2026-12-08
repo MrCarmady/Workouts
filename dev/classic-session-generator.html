@@ -618,7 +618,9 @@ tr.easy td:first-child { padding-left: 11px; }
     $("resbox").hidden = false;
   }
 
-  // Optional treadmill incline: the table shows what the treadmill shows. ACSM running equation, belt speed = flat speed / (1 + 4.5 x grade), so belt pace = flat pace x f and belt distance = flat distance / f. Time and TSS are unchanged. Cells without a pace or a plain distance (walks, text) are left as they are.
+  // Running incline factor: belt speed = flat speed / runFac(G), G as a fraction. ACSM running equation with its vertical coefficient (0.9) raised linearly from 6% to 1.1 at 15% grade and held at 1.1 above. At or below 6% it equals 1 + 4.5 x G.
+  function runFac(g) { return 1 + 5 * (0.9 + 0.2 * Math.min(Math.max((g - 0.06) / 0.09, 0), 1)) * g; }
+  // Optional treadmill incline: the table shows what the treadmill shows. Belt speed = flat speed / f with f = runFac(grade), so belt pace = flat pace x f and belt distance = flat distance / f. Time and TSS are unchanged. Cells without a pace or a plain distance (walks, text) are left as they are.
   function beltCols() {
     var hr = $("rows").parentNode.querySelector("thead tr"), ths = hr.querySelectorAll("th"), old = $("beltth");
     if (old) old.parentNode.removeChild(old);
@@ -627,7 +629,7 @@ tr.easy td:first-child { padding-left: 11px; }
     note.hidden = true;
     if (raw === "" || g === 0) return;
     if (!isFinite(g) || g < 0 || g > 15) { note.hidden = false; note.textContent = "Incline should be a number from 0 to 15 percent."; return; }
-    var f = 1 + 4.5 * g / 100;
+    var f = runFac(g / 100);
     Array.prototype.forEach.call(hr.querySelectorAll("th"), function (t) {
       var x = t.textContent.trim();
       if (x === "Distance") { t.dataset.flat = x; t.textContent = "Belt distance"; }
@@ -646,7 +648,7 @@ tr.easy td:first-child { padding-left: 11px; }
       if (dm) dc.textContent = "ca. " + distLabel(round10(Number(dm[1]) * (dm[2] === "km" ? 1000 : dm[2] === "mi" ? MILE * 1000 : 1) / f));
       tr.insertAdjacentHTML("beforeend", '<td class="pace">' + txt + "</td>");
     });
-    note.hidden = false; note.textContent = "At " + g + "% incline the table shows treadmill figures: belt pace = flat pace \u00D7 " + f.toFixed(3) + ", belt distance = flat distance \u00F7 " + f.toFixed(3) + " (ACSM running equation). Time and TSS are the same as on the flat. Belt speed is in " + (uMi() ? "mph" : "km/h") + ". Rows without a pace show a dash.";
+    note.hidden = false; note.textContent = "At " + g + "% incline the table shows treadmill figures: belt pace = flat pace \u00D7 " + f.toFixed(3) + ", belt distance = flat distance \u00F7 " + f.toFixed(3) + " (ACSM running equation" + (g > 6 ? ", with a larger incline term above 6%" : "") + "). Time and TSS are the same as on the flat. Belt speed is in " + (uMi() ? "mph" : "km/h") + ". Rows without a pace show a dash.";
   }
 
   function save() {

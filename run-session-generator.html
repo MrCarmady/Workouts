@@ -205,7 +205,7 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); ou
       <li><b>Suggested reps.</b> My estimate: total work at each anchor ÷ rep time. Sessions are capped at 25km, and at 5km of mile-paced work, 10km of 5km-paced or 400m work, 1 hour of 3–12 min reps and 2 hours of marathon-paced work.</li>
       <li><b>Weekly distance (optional).</b> Caps the top of the range at a share of weekly distance: 5% for 200m, 8% for 300m, 10% for 400m, 12% for 3–12 min reps, 20% for 15 min and longer. These are Daniels' figures, except 12% for 3–12 min reps (his is 10%). The lower share applies between anchors. Floors: 2km mile-paced, 4km 5km-paced, 6km slower work.</li>
       <li><b>Session load.</b> TSS = hours × (threshold pace ÷ pace)² × 100. Threshold is the predicted 16km pace. Warm-up and cool-down default to 65% of 5km speed (editable), reps run at the middle of the pace range and recoveries are walked at 6km/h.</li>
-      <li><b>Treadmill.</b> ACSM running equation: belt speed = flat speed ÷ (1 + 4.5 × grade). Rep times stay the same. It ignores air resistance and treadmill calibration.</li>
+      <li><b>Treadmill.</b> ACSM running equation: belt speed = flat speed ÷ (1 + 4.5 × grade) up to 6% incline. Above 6% the incline term is raised, reaching 5.5 × grade at 15%. Rep times stay the same. It ignores air resistance and treadmill calibration.</li>
       <li>Treat all numbers as starting points and check them against heart rate or feel. Keep the last rep within 1–2s per 200m, or 3s per 400m, of the first.</li>
     </ul>
   </section>
@@ -361,12 +361,14 @@ input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); ou
   function clearOut() { ["o-pace", "o-speed", "o-len", "o-rec", "o-reps", "o-p5", "o-tss", "o-total", "o-thr"].forEach(function (i) { $(i).textContent = "-"; }); ["o-pace-s", "o-len-s", "o-p5-s", "o-reps-s", "o-tss-s"].forEach(function (i) { $(i).textContent = ""; }); $("toplanner").hidden = true; }
   function fail(msg) { $("err").hidden = false; $("err").textContent = msg; clearOut(); }
 
+  // Running incline factor: belt speed = flat speed / runFac(G), G as a fraction. ACSM running equation with its vertical coefficient (0.9) raised linearly from 6% to 1.1 at 15% grade and held at 1.1 above. At or below 6% it equals 1 + 4.5 x G.
+  function runFac(g) { return 1 + 5 * (0.9 + 0.2 * Math.min(Math.max((g - 0.06) / 0.09, 0), 1)) * g; }
   function update() {
     var D = parseFloat($("dist").value), t = parseTime($("time").value);
     var tread = $("surface").value === "tread";
     $("inclinewrap").hidden = !tread;
     var G = Math.max(0, Math.min(15, parseFloat($("incline").value) || 0)) / 100;
-    var f = tread ? 1 + 4.5 * G : 1;                   // belt speed = flat speed / f (ACSM)
+    var f = tread ? runFac(G) : 1;                     // belt speed = flat speed / f (ACSM, larger incline term above 6%)
     var tn = $("treadnote");
     tn.hidden = !tread;
     if (tread) tn.textContent = "At " + (G * 100).toFixed(1).replace(/\.0$/, "") + "% incline, belt speed is " + Math.round(100 / f) + "% of flat speed (ACSM). Rep times stay the same.";

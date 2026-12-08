@@ -1,0 +1,10 @@
+rules-doc.md entry to append (dev/rules-doc.md):
+- 2026-12-08: Treadmill incline: above 6% the ACSM running factor 1 + 4.5 x grade is replaced by 1 + 5 x k x grade, with the vertical coefficient k = 0.9 up to 6%, rising linearly to 1.1 at 15%, held at 1.1 above (P: 8.3 km/h at 15% scored as 4:19/km flat but is a hard effort; a flat 1.1 at all inclines was rejected after P's 3 x 10 min at 6%, belt 11.2 to 11.6 km/h, HR 163 to 172 with LTHR about 184, felt comfortable). Applies to the Treadmill Flat Equivalent running mode (and its hold-pace incline inversion), the Classic and Random Session Generators and the Sub-Threshold Session Generator. Ramp shape and 6% knee are my fit to those two observations, not published values. Walking equation unchanged. Results at or below 6% are unchanged. Widget hold-pace start value now uses the active mode's factor (it used the running factor in walking mode before).
+
+tests/snapshot.py: scenario lines added (I did not ship snapshot.py or snapshot.json because your repo's copies are newer; add these lines, then run python3 tests/snapshot.py write):
+    out.append(('run-session-calculator','10 min reps treadmill 10 percent',lambda pg:[fill(pg,'dist','5'),fill(pg,'time','18:54'),fill(pg,'unit','min'),fill(pg,'rep','10'),fill(pg,'surface','tread'),fill(pg,'incline','10')]))
+    out.append(('treadmill-acsm-widget','running 8.3 kmh 15% ramped',lambda pg:[fill(pg,'speed','8.3'),fill(pg,'grade','15'),fill(pg,'cal','0')]))
+    out.append(('treadmill-acsm-widget','running 10 kmh 10% ramped',lambda pg:[fill(pg,'speed','10'),fill(pg,'grade','10'),fill(pg,'cal','0')]))
+    out.append(('treadmill-acsm-widget','running hold 4:10 flat at 12%',lambda pg:[fill(pg,'cal','0'),pg.check('#lock'),fill(pg,'target','4:10'),fill(pg,'grade','12')]))
+    out.append(('classic-session-generator','r400 incline 12',lambda pg:[fill(pg,'dist','5'),fill(pg,'time','18:52'),fill(pg,'workout','r400'),fill(pg,'incline','12')]))
+    r.append(('random-session-generator','5k 18:52 treadmill 12 percent, 60 min, 2 spins',lambda pg:[fill(pg,'time','18:52'),fill(pg,'avail','60'),fill(pg,'incline','12'),spins(2)(pg)]))

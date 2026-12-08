@@ -189,6 +189,8 @@ belt speed = flat speed / (1 + 4.5 * G)
 belt pace  = flat pace  * (1 + 4.5 * G)
 ```
 
+Change 2026-12-08: above 6% incline the factor `1 + 4.5 * G` is replaced by `1 + 5 * k * G`, where the vertical coefficient `k` is 0.9 up to 6% and rises linearly to 1.1 at 15% (the page's limit). See the Treadmill Flat Equivalent methodology for the reasons. The ramp is the author's fit to two observations, not a published value.
+
 At 3.5% incline the factor is 1.1575, so belt speed is 86% of flat speed. Rep times stay the same as flat. A time input shows the belt distance with the flat equivalent underneath. A distance input is the flat distance and shows the belt distance underneath.
 
 No offset is added for the lower air resistance of treadmill running, by design. See the Treadmill Flat Equivalent methodology for the comparison with the Hillrunner table. The choice is to take the equation as is and err on the easy side, because for sub-threshold work running too easy costs less than running too hard. The equation ignores your treadmill's calibration, heat and the mental load of treadmill running. The Treadmill Flat Equivalent page has a display error input; this page does not.
