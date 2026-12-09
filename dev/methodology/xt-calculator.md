@@ -18,7 +18,7 @@ Power, splits and times for other durations and distances from one or two result
 | Rowing 30 and 60 minute rows: the distance at which the law's time equals 30 or 60 minutes, found by bisection | My calculation from the law above |
 | Swim: a power law through your two swims, time = shorter time x (distance / shorter distance)^k, with k = ln(longer time / shorter time) / ln(longer distance / shorter distance) | My choice, the same form as the Riegel race model on the run pages, with the exponent fitted to your two swims. I found no published swim exponent, so k comes only from your data. A critical swim speed model was tried first (Wakayoshi et al., Int J Sports Med 1992;13:367-371) and replaced: it has no fade, so it predicted 60 minutes at critical speed and 25 m and 50 m times that were too quick for the author's level |
 | Swim 30 minute row: distance = shorter distance x (1800 / shorter time)^(1 / k) | The same law, rearranged |
-| Swim rows marked * are over 30 minutes and are extrapolated from your two swims | My choice, with the same 30 minute limit as the bike. The law does not model open-water conditions or wetsuits |
+| Swim rows are 25, 50, 100, 200, 400, 750, 1000, 1500 and 1900 m. Rows marked * are over 30 minutes or shorter than your shorter swim, and are extrapolated from your two swims | My choice, with the same 30 minute limit as the bike. The 25, 50 and 100 m rows were added at the author's request; I have no source for the law below the 200 m swim, and the start, push-off and turns dominate a 25 m or 50 m swim. The law does not model open-water conditions or wetsuits |
 | Swim limits: each swim 0:55 to 3:00 per 100 m; k from 1.00 to 1.25 | My sanity limits. k below 1 means the longer swim is quicker per metre; the 1.25 upper limit is my choice |
 | Run threshold pace = 16 km race pace from the race model (Riegel exponent 1.06 on the 5k-equivalent) | As on the Run TSS Calculator |
 | Run 30 minute effort: the distance covered in 30 minutes from the same Riegel model, D = 5 x (360 / 5k pace in s per km)^(1 / 1.06) km | My calculation from the race model |
@@ -33,7 +33,7 @@ These match the calculator's output.
 - Bike, 237 W for 20 minutes: FTP 225 W (237 x 0.95), 30 minute power 233 W (237 x 1.5^(-0.0467)), 5 minute power 253 W.
 - Bike, 320 W for 5 minutes and 237 W for 20 minutes: CP = (237 x 1200 - 320 x 300) / 900 = 209 W, W' = (320 - 209) x 300 = 33.2 kJ.
 - Rowing, 2k in 7:46.5 (split 1:56.6): 5k split 2:03.2 (+6.6 s), 10k 2:08.2 (+11.6), half marathon 2:13.6 (+17), marathon 2:18.6 (+22), 500 m 1:46.6 (-10). A 2:00.0 split is 202.5 W, which matches Concept2's published figure.
-- Swim, 400 m in 7:51 and 200 m in 3:47: k = ln(471 / 227) / ln 2 = 1.053, so pace slows 3.7% per doubling of distance. 750 m in 15:13, 1500 m in 31:35, 30 minutes covers 1,429 m (2:06 per 100 m), 60 minutes covers 2,760 m (2:10 per 100 m). The same law gives 100 m in 1:49, 50 m in 0:53 and 25 m in 0:25, which are outside the 200 m to 30 minute range the rows cover and are not shown.
+- Swim, 400 m in 7:51 and 200 m in 3:47: k = ln(471 / 227) / ln 2 = 1.053, so pace slows 3.7% per doubling of distance. 750 m in 15:13, 1500 m in 31:35, 30 minutes covers 1,429 m (2:06 per 100 m), 60 minutes covers 2,760 m (2:10 per 100 m). The same law gives 100 m in 1:49, 50 m in 0:53 and 25 m in 0:25, shown with an asterisk as extrapolations.
 - Run, 5k in 18:52: threshold 4:03 per km, 30 minute pace 3:52 per km over 7.7 km.
 
 ## Limits
