@@ -16,13 +16,13 @@ Power, splits and times for other durations and distances from one or two result
 | Rowing: split = reference split + 5 x log2(distance / reference distance) seconds per 500 m (Paul's law) | A rule of thumb with no peer-reviewed validation that I found. It comes from Paul Smith, who described it on the rec.sport.rowing newsgroup in February 2004 as "double the distance and add 5". The formula 5 x log2(distance / 2000) and the table of differences from the 2k split (500 m -10 s, 5k +6.6, 6k +7.9, 10k +11.6, half marathon +17, marathon +22) are quoted on the Concept2 forum. The page lets you change the 5 (2 to 8 seconds) |
 | Rowing watts = 2.80 / (split in seconds per metre)^3 | Concept2's published pace-to-watts formula, as on the Rowing Session Generator |
 | Rowing 30 and 60 minute rows: the distance at which the law's time equals 30 or 60 minutes, found by bisection | My calculation from the law above |
-| Swim: critical swim speed (CS) is the slope of distance against time through two swims, and D' is the intercept: distance = CS x time + D' | Standard critical speed model. Wakayoshi et al., Int J Sports Med 1992;13:367-371, defined CS as the slope of the distance-time regression. Barroso et al., Kinesiology 2026;58:23-28, predicted a third event from two with the model in elite swimmers and note that it has not been shown for other swimmers |
-| Swim time for a distance = (distance - D') / CS | The same model, rearranged |
-| Swim rows marked * are over 30 minutes and are a best case | My choice, with the same 30 minute limit as the bike. The model has no fatigue term, so it flatters long swims, and it does not model open-water conditions or wetsuits |
-| Swim limits: CS pace 0:55 to 3:00 per 100 m; D' must be positive | My sanity limits, as on the Swim Session Generator |
+| Swim: a power law through your two swims, time = shorter time x (distance / shorter distance)^k, with k = ln(longer time / shorter time) / ln(longer distance / shorter distance) | My choice, the same form as the Riegel race model on the run pages, with the exponent fitted to your two swims. I found no published swim exponent, so k comes only from your data. A critical swim speed model was tried first (Wakayoshi et al., Int J Sports Med 1992;13:367-371) and replaced: it has no fade, so it predicted 60 minutes at critical speed and 25 m and 50 m times that were too quick for the author's level |
+| Swim 30 minute row: distance = shorter distance x (1800 / shorter time)^(1 / k) | The same law, rearranged |
+| Swim rows marked * are over 30 minutes and are extrapolated from your two swims | My choice, with the same 30 minute limit as the bike. The law does not model open-water conditions or wetsuits |
+| Swim limits: each swim 0:55 to 3:00 per 100 m; k from 1.00 to 1.25 | My sanity limits. k below 1 means the longer swim is quicker per metre; the 1.25 upper limit is my choice |
 | Run threshold pace = 16 km race pace from the race model (Riegel exponent 1.06 on the 5k-equivalent) | As on the Run TSS Calculator |
 | Run 30 minute effort: the distance covered in 30 minutes from the same Riegel model, D = 5 x (360 / 5k pace in s per km)^(1 / 1.06) km | My calculation from the race model |
-| Thresholds tab: bike threshold is 95% of the 20 minute power; rowing threshold is the 2k split plus 15 s (Paul's law at 16 km); swim threshold is CS | As on the Cross-Training TSS and session generator pages |
+| Thresholds tab: bike threshold is 95% of the 20 minute power; rowing threshold is the 2k split plus 15 s (Paul's law at 16 km); swim threshold is the 60 minute pace from the swim power law, so it is slower than the CSS on the Swim Session Generator | As on the Cross-Training TSS and session generator pages |
 | Thresholds tab: nothing is converted from one sport to another | My choice. I found no source for converting a result in one sport into a threshold in another, so each row comes only from that sport's own input |
 | The 30 minute column is a target for a 30 minute test such as the Friel LTHR test | My use: the 30 minute row of each sport's own model |
 
@@ -33,13 +33,13 @@ These match the calculator's output.
 - Bike, 237 W for 20 minutes: FTP 225 W (237 x 0.95), 30 minute power 233 W (237 x 1.5^(-0.0467)), 5 minute power 253 W.
 - Bike, 320 W for 5 minutes and 237 W for 20 minutes: CP = (237 x 1200 - 320 x 300) / 900 = 209 W, W' = (320 - 209) x 300 = 33.2 kJ.
 - Rowing, 2k in 7:46.5 (split 1:56.6): 5k split 2:03.2 (+6.6 s), 10k 2:08.2 (+11.6), half marathon 2:13.6 (+17), marathon 2:18.6 (+22), 500 m 1:46.6 (-10). A 2:00.0 split is 202.5 W, which matches Concept2's published figure.
-- Swim, 400 m in 7:51 and 200 m in 3:47: CS 0.82 m/s (2:02 per 100 m), D' 14 m, 750 m in 14:58, 1500 m in 30:13.
+- Swim, 400 m in 7:51 and 200 m in 3:47: k = ln(471 / 227) / ln 2 = 1.053, so pace slows 3.7% per doubling of distance. 750 m in 15:13, 1500 m in 31:35, 30 minutes covers 1,429 m (2:06 per 100 m), 60 minutes covers 2,760 m (2:10 per 100 m). The same law gives 100 m in 1:49, 50 m in 0:53 and 25 m in 0:25, which are outside the 200 m to 30 minute range the rows cover and are not shown.
 - Run, 5k in 18:52: threshold 4:03 per km, 30 minute pace 3:52 per km over 7.7 km.
 
 ## Limits
 
-- The curve shapes are population averages or conventions, not fits to you. A second effort on the bike, and two swims, fit your own curve; rowing and running have no such step.
+- The curve shapes are population averages or conventions, not fits to you. A second effort on the bike fits your own curve, and two swims fit your own exponent; rowing and running have no such step.
 - Bike power is average power; variable power in a real ride is not modelled.
 - Rowing is Concept2 ergometer only. Paul's law is weakest at the shortest and longest distances.
-- Swim times are for a pool without a wetsuit, with the turns that your two swims already contain. The per-length time is the pace times the length.
+- The swim exponent comes from two swims only and has not been tested against other distances, so retest and refit when you have new swims. Swim times are for a pool without a wetsuit, with the turns that your two swims already contain. The per-length time is the pace times the length.
 - Entries are saved in this browser only (key `xtc`).

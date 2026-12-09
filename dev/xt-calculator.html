@@ -195,8 +195,8 @@ tr.ref td { background: var(--surface-2); }
     <h2>How this is calculated</h2>
     <p>Bike: with one effort, power follows a curve of the form power &times; time<sup>&minus;k</sup>, with k chosen so that 60 minutes is 95% of the 20 minute power. The 95% figure is the usual FTP-from-20-minutes convention. With two efforts the page fits critical power, power = CP + W&prime; &divide; time, through both. Beyond 30 minutes the critical power curve overstates what you can hold, so the 40 and 60 minute rows take the lower of that curve and the one-effort shape continued from the fitted 30 minute power.</p>
     <p>Rowing: Paul&rsquo;s law, an add-on to the split of 5 seconds per 500 m for each doubling of distance (you can change the 5). Watts come from the Concept2 formula, 2.80 &divide; (seconds per metre)&sup3;. The 30 and 60 minute rows are the distances at which the law gives that time.</p>
-    <p>Swim: critical swim speed from two swims, distance = CS &times; time + D&prime;. Times for other distances are (distance &minus; D&prime;) &divide; CS. Rows marked * are longer than about 30 minutes, where the model is a best case. Pool turns, stroke and open water are not modelled beyond what is in your two swims.</p>
-    <p>Thresholds: run threshold is the 16 km pace from the race model used on the other pages; bike FTP is 95% of the 20 minute power; rowing threshold is the 2k split plus 15 seconds; swim threshold is the critical swim speed. Each is roughly an hour of effort. These are all estimates, and none predicts another sport.</p>
+    <p>Swim: a power law through your two swims, time = shorter time &times; (distance &divide; shorter distance)<sup>k</sup>, with k = ln(longer time &divide; shorter time) &divide; ln(longer distance &divide; shorter distance). Rows marked * are longer than about 30 minutes and are extrapolated from your two swims. Pool turns, stroke and open water are not modelled beyond what is in your two swims.</p>
+    <p>Thresholds: run threshold is the 16 km pace from the race model used on the other pages; bike FTP is 95% of the 20 minute power; rowing threshold is the 2k split plus 15 seconds; swim threshold is the 60 minute pace from the swim power law. Each is roughly an hour of effort. These are all estimates, and none predicts another sport.</p>
     <p>Your inputs are saved in this browser only.</p>
   </section>
 </main>
@@ -370,8 +370,12 @@ tr.ref td { background: var(--surface-2); }
   var SW = [100, 200, 300, 400, 500, 800, 1000, 1500];
   var SROWS = [200, 400, 750, 1000, 1500, 1900];
   function swimModel(D1, T1, D2, T2) {   // longer swim 1, shorter swim 2
-    var cs = (D1 - D2) / (T1 - T2), dp = D2 - cs * T2;
-    return { cs: cs, dp: dp };
+    var k = Math.log(T1 / T2) / Math.log(D1 / D2);
+    return {
+      k: k,
+      time: function (D) { return T2 * Math.pow(D / D2, k); },
+      dist: function (t) { return D2 * Math.pow(t / T2, 1 / k); }
+    };
   }
   function swim() {
     var D1 = +$("sd1").value, D2 = +$("sd2").value, T1 = parseTime($("st1").value), T2 = parseTime($("st2").value), L = +$("spool").value;
@@ -380,20 +384,21 @@ tr.ref td { background: var(--surface-2); }
     if (T1 === null || T2 === null) return bad("Enter both times like 6:40 and 3:00.");
     if (!(D1 > D2)) return bad("The longer swim must be a longer distance than the shorter swim.");
     if (!(T1 > T2)) return bad("The longer swim must take longer than the shorter swim. Check the times.");
-    var m = swimModel(D1, T1, D2, T2), pace = 100 / m.cs;
-    if (pace < 55 || pace > 180) return bad("That gives a critical pace of " + tenths(pace).replace(/\.0$/, "") + " per 100 m, outside 0:55 to 3:00. Check the times.");
-    if (!(m.dp > 0)) return bad("The shorter swim was too slow for the longer one (D′ is not positive). Check the times.");
+    var m = swimModel(D1, T1, D2, T2), pa = T1 / D1 * 100, pb = T2 / D2 * 100;
+    if (pa < 55 || pa > 180 || pb < 55 || pb > 180) return bad("Those swims are outside 0:55 to 3:00 per 100 m. Check the times.");
+    if (!(m.k >= 1)) return bad("The longer swim is quicker per metre than the shorter one. Check the times.");
+    if (m.k > 1.25) return bad("Those times give an exponent of " + m.k.toFixed(2) + ", above 1.25. Check the times.");
     var h = th(["Distance", "Time", "/100 m", "/" + L + " m"]) + "<tbody>", lng = false;
     SROWS.forEach(function (D) {
-      var t = (D - m.dp) / m.cs, p = t / D * 100, flag = t > 1800;
+      var t = m.time(D), p = t / D * 100, flag = t > 1800;
       lng = lng || flag;
       h += "<tr" + ((D === D1 || D === D2) ? " class=\"ref\"" : "") + "><td>" + D.toLocaleString("en-GB") + " m" + (flag ? "*" : "") + "</td><td class=\"num w\">" + (t >= 3600 ? hmmss(t) : mmss(t)) + "</td><td class=\"num\">" + mmss(p) + "</td><td class=\"num\">" + (p * L / 100).toFixed(1) + " s</td></tr>";
     });
-    var d30 = m.cs * 1800 + m.dp;
+    var d30 = m.dist(1800);
     h += "<tr><td>30 min</td><td class=\"num w\">" + fmtN(d30) + " m</td><td class=\"num\">" + mmss(1800 / d30 * 100) + "</td><td class=\"num\">" + (1800 / d30 * L).toFixed(1) + " s</td></tr>";
     $("stbl").innerHTML = h + "</tbody>";
-    $("skv").innerHTML = kv([[mmss(pace), "CSS per 100 m"], [m.cs.toFixed(2) + " m/s", "Speed"], [Math.round(m.dp) + " m", "D′"]]);
-    $("snote").textContent = (lng ? "* Longer than about 30 minutes: a best case, as the model overstates long swims. " : "") + "Pool times, no wetsuit.";
+    $("skv").innerHTML = kv([[m.k.toFixed(3), "Exponent"], ["+" + ((Math.pow(2, m.k - 1) - 1) * 100).toFixed(1) + "%", "Pace per doubling of distance"]]);
+    $("snote").textContent = (lng ? "* Longer than about 30 minutes: extrapolated from your two swims. " : "") + "Pool times, no wetsuit.";
     show("serr", "sres", "");
   }
 
@@ -422,10 +427,10 @@ tr.ref td { background: var(--surface-2); }
     if (!blank("ts4") || !blank("ts2")) {
       var a = parseTime($("ts4").value), b = parseTime($("ts2").value);
       if (a === null || b === null || !(a > 2 * b)) return bad("For swimming, enter a 400 m time and a 200 m time, with the 400 m time more than twice the 200 m time.");
-      var m = swimModel(400, a, 200, b), pc = 100 / m.cs;
-      if (pc < 55 || pc > 180 || !(m.dp > 0)) return bad("Those swim times do not give a valid critical swim speed. Check them.");
-      var s30 = m.cs * 1800 + m.dp;
-      rows.push(["Swim", mmss(pc) + " /100 m", mmss(1800 / s30 * 100) + " /100 m (" + fmtN(s30) + " m)"]); any = true;
+      var m = swimModel(400, a, 200, b);
+      if (!(m.k <= 1.25)) return bad("Those swim times give an exponent of " + m.k.toFixed(2) + ", above 1.25. Check them.");
+      var s30 = m.dist(1800), s60 = m.dist(3600);
+      rows.push(["Swim", mmss(3600 / s60 * 100) + " /100 m", mmss(1800 / s30 * 100) + " /100 m (" + fmtN(s30) + " m)"]); any = true;
     }
     if (!any) return idle("terr", "tres");
     var h = "<thead><tr><th>Sport</th><th class=\"num\">Threshold (about 60 min)</th><th class=\"num\">30 min effort</th></tr></thead><tbody>";

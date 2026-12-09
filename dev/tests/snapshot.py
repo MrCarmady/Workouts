@@ -99,7 +99,7 @@ def scenarios():
     out.append(('xt-calculator','swim 400 7:51 and 200 3:47',lambda pg:[pg.click('#tab-swim'),fill(pg,'st1','7:51'),fill(pg,'st2','3:47')]))
     out.append(('xt-calculator','swim 800 16:30 and 400 7:51 in 50 m pool',lambda pg:[pg.click('#tab-swim'),fill(pg,'sd1','800'),fill(pg,'st1','16:30'),fill(pg,'sd2','400'),fill(pg,'st2','7:51'),fill(pg,'spool','50')]))
     out.append(('xt-calculator','swim longer faster than shorter error',lambda pg:[pg.click('#tab-swim'),fill(pg,'st1','3:00'),fill(pg,'st2','7:51')]))
-    out.append(('xt-calculator','swim D prime not positive error',lambda pg:[pg.click('#tab-swim'),fill(pg,'st1','7:51'),fill(pg,'st2','4:00')]))
+    out.append(('xt-calculator','swim exponent below 1 error',lambda pg:[pg.click('#tab-swim'),fill(pg,'st1','7:51'),fill(pg,'st2','4:00')]))
     out.append(('xt-calculator','thresholds all four',lambda pg:[pg.click('#tab-thr'),fill(pg,'tk5','18:52'),fill(pg,'tbp','237'),fill(pg,'t2k','7:46.5'),fill(pg,'ts4','7:51'),fill(pg,'ts2','3:47')]))
     out.append(('xt-calculator','thresholds run only',lambda pg:[pg.click('#tab-thr'),fill(pg,'tk5','18:52')]))
     out.append(('xt-calculator','thresholds 5k error',lambda pg:[pg.click('#tab-thr'),fill(pg,'tk5','5:00')]))
