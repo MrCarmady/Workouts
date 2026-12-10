@@ -349,9 +349,9 @@ tr.easy td:first-child { padding-left: 11px; }
   function curWorkout() { var k = $("workout").value; return WORKOUTS.filter(function (w) { return w.key === k; })[0] || WORKOUTS[0]; }
   (function build() {
     var GROUPS = [
-      ["Tempo and threshold", ["tempo", "prog", "switch", "cruise", "dt", "mile"]],
-      ["Intervals", ["k1", "yasso", "rosario", "hrep"]],
-      ["Mixed pace and fartlek", ["ladder", "mona", "moose", "aussie", "imp", "pre", "thirty"]],
+      ["Tempo and threshold", ["tempo", "prog", "switch", "cruise", "dt"]],
+      ["Intervals", ["k1", "mile", "yasso", "hrep"]],
+      ["Mixed pace and fartlek", ["ladder", "mona", "moose", "aussie", "rosario", "imp", "pre", "thirty"]],
       ["Speed (R)", ["r400", "rset"]],
       ["Marathon pace", ["mpt", "mplr"]]
     ];
