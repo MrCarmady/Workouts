@@ -180,7 +180,7 @@ tr.easy td:first-child { padding-left: 11px; }
       <li><b>Pace base.</b> The same model as the Race Prediction Calculator: Riegel (time × distance ratio ^ 1.06), a slow-down for results under 5km, and a marathon slow-down that depends on weekly distance. Paces are named for the race distance they match, such as 5k pace: the predicted race pace over that distance. M pace is marathon pace.</li>
       <li><b>Tempo.</b> 20 minutes runs at threshold, the predicted 16km pace. Longer tempos slow down by 4.9% × ln(minutes ÷ 20), never slower than marathon pace, up to 60 minutes. The scale is a fit to a Daniels-style table (+1.2% at 25 minutes, +5.3% at 60).</li>
       <li><b>Rowland Tempo.</b> A progressive 3/3/3 tempo: blocks of 9 minutes, each 3 minutes at half marathon pace, 3 minutes at 10 mile pace and 3 minutes at 10k pace, with a 2 minute walk/jog break between blocks. Three blocks by default. The paces are this page's reading of "slightly slower than tempo, tempo, slightly quicker".</li>
-      <li><b>Switchblade.</b> 2 mile reps with a 2 minute recovery, 3 by default (2 to 5 allowed). Mile 1 runs 10 to 15 seconds per mile slower than a target pace and mile 2 the same amount faster, a 20 to 30 second change (12.5 each way by default). The target pace is read as threshold, the predicted 16km pace. From a description of the Switchblade workout; the source is not recorded.</li>
+      <li><b>Switchblade.</b> 2 mile reps with a 2 minute recovery, 3 by default (2 to 5 allowed). Mile 1 runs 10 to 15 seconds per mile slower than threshold and mile 2 the same amount faster, 12.5 by default.</li>
       <li><b>Ladder.</b> The 5, 4, 3, 2 and 1 minute reps run at 10k, 5k, 3k, 2k and 1500m pace. The jog after each rep is half its length by default (150, 120, 90 and 60s), as in the Outside article on ladders; a fixed jog is an option. The article's ladder ends with repeats of 1 minute hard and 1 minute easy, which you can add. The article gives effort, not paces, so the paces are this page's own.</li>
       <li><b>Moose fartlek.</b> Five sets of 3 minutes hard, 1 minute jog, 1 minute at 5k pace and 1 minute jog, 30 minutes continuous. The hard 3 minutes run at 12k pace (between 10k and half marathon pace, a little faster than threshold). From the Moose Fartlek post on run.wxm.be; 1 to 8 sets allowed.</li>
       <li><b>Aussie quarters.</b> Always 8 reps: 400m at 4k pace, then 200m floated at M pace to 3% faster, repeated with no stop. That is 4.8km, 5km with an opening 200m float.</li>
@@ -549,11 +549,11 @@ tr.easy td:first-child { padding-left: 11px; }
       add("Jog", o.reps - 1, { s: 30 }, wcPace, wcPace, "easy", true);
     } else if (w.key === "switch") {
       var swS = o.shift / MILE;   // seconds per mile to seconds per km
-      struct = o.reps + " × 2 miles, mile 1 " + o.shift + "s per mile slower and mile 2 " + o.shift + "s per mile faster than threshold, 2 min recovery";
+      struct = o.reps + " × 2 miles, mile 1 +" + o.shift + "s and mile 2 −" + o.shift + "s per mile vs threshold, 2 min recovery";
       add("Mile 1, slower than threshold", o.reps, { m: 1609.344 }, thr + swS, thr + swS, "hard", true);
       add("Mile 2, faster than threshold", o.reps, { m: 1609.344 }, thr - swS, thr - swS, "hard", true);
       add("Recovery jog", o.reps - 1, { s: 120 }, wcPace, wcPace, "easy", true);
-      notes.push("Each 2 mile rep runs mile 1 " + o.shift + "s per mile slower and mile 2 " + o.shift + "s per mile faster than the target pace, a " + (2 * o.shift) + "s per mile change, so the two miles average the target. The description leaves the target to you: a pace you cannot quite hold for a 6 mile tempo run today. It is read here as threshold, the predicted 16km pace (" + paceU(thr) + "). The description does not say whether the 2 minute recovery is a jog or a walk; it runs at the warm-up pace. Structure and the 10 to 15 second shifts are from a description of the Switchblade workout supplied by the author; the source is not recorded.");
+      notes.push("Target pace is threshold (" + paceU(thr) + "). Mile 1 is " + o.shift + "s per mile slower, mile 2 " + o.shift + "s per mile faster. Recovery is a jog.");
     } else if (w.key === "cruise") {
       var pCr = raceP(17), crRest = o.len <= 8 ? 60 : o.len <= 15 ? 120 : 180;
       struct = o.reps + " × " + o.len + " min at T pace, " + secLabel(crRest) + " jog between";

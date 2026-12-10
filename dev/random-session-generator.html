@@ -479,11 +479,11 @@ tr.easy td:first-child { padding-left: 11px; }
       add("Jog", o.reps - 1, { s: 30 }, wcPace, wcPace, "easy", true);
     } else if (key === "switch") {
       var swS = o.shift / MILE;   // seconds per mile to seconds per km
-      S.struct = o.reps + " × 2 miles, mile 1 " + o.shift + "s per mile slower and mile 2 " + o.shift + "s per mile faster than threshold, 2 min recovery";
+      S.struct = o.reps + " × 2 miles, mile 1 +" + o.shift + "s and mile 2 −" + o.shift + "s per mile vs threshold, 2 min recovery";
       add("Mile 1, slower than threshold", o.reps, { m: 1609.344 }, thr + swS, thr + swS, "hard", true);
       add("Mile 2, faster than threshold", o.reps, { m: 1609.344 }, thr - swS, thr - swS, "hard", true);
       add("Recovery jog", o.reps - 1, { s: 120 }, wcPace, wcPace, "easy", true);
-      notes.push("Each 2 mile rep runs mile 1 " + o.shift + "s per mile slower and mile 2 " + o.shift + "s per mile faster than the target pace, a " + (2 * o.shift) + "s per mile change, so the two miles average the target. The description leaves the target to you: a pace you cannot quite hold for a 6 mile tempo run today. It is read here as threshold, the predicted 16km pace (" + paceU(thr) + "). The description does not say whether the 2 minute recovery is a jog or a walk; it runs at the warm-up pace. Structure and the 10 to 15 second shifts are from a description of the Switchblade workout supplied by the author; the source is not recorded.");
+      notes.push("Target pace is threshold (" + paceU(thr) + "). Mile 1 is " + o.shift + "s per mile slower, mile 2 " + o.shift + "s per mile faster. Recovery is a jog.");
     } else if (key === "cruise") {
       var pCr = c.raceC(17), crRest = o.len <= 8 ? 60 : o.len <= 15 ? 120 : 180;
       S.struct = o.reps + " × " + o.len + " min at T pace, " + secLabel(crRest) + " jog between";
