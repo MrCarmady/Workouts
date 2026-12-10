@@ -30,7 +30,7 @@ Power, splits and times for other durations and distances from one or two result
 | FTP = 95% of the 20 minute power | As on the Thresholds tab |
 | Bike speed from power: P x 0.98 = 0.5 x 1.2 x CdA x v^3 + Crr x mass x 9.81 x v, flat, no wind, solved by bisection. Defaults CdA 0.30 m^2, Crr 0.004, bike and kit 9 kg | The equation is the standard power-speed model. The 2% drivetrain loss, air density 1.2 and the defaults are my choices. Quoted CdA is 0.20 to 0.25 for a well-fitted aero position and about 0.28 for a typical triathlete (roadmancycling.com, bestbikesplit.com); quoted Crr is 0.003 to 0.005 on smooth road (enduranceblurb.com). Those pages are retailer or coaching sites, not measurements I could check. The fast and slow totals move CdA by 0.02 and the slow total adds 0.0005 to Crr (my choices) |
 | Run slowdown off the bike, default 6%; the slow total uses at least 11% and the fast total 0% | Two studies, both single sessions with self-paced runs: Tew 2005 (J Sports Sci Med 4:342-353; 8 recreational male triathletes, 65 minutes at 70% of maximal power then a 10 km treadmill run; 44:45 isolated against 49:32 after cycling, 10.7% slower by my calculation) and Effects of Cycling on Subsequent Running, Sports 2019 (doi 10.3390/sports7050115; a 12 minute maximal run was 195 m shorter, about 5.8% of 3,345 m by my calculation; not read in full). The 6% default is my pick near the lower result. I found no source that scales it with race distance |
-| Wetsuit gain, default 0%, up to 15% | A systematic review reports 3.2 to 12.9% faster swimming with a full-body wetsuit over 25 to 1500 m (researchgate.net/publication/366216769, not read in full), and a 1500 m study reported a 5.4% gain at triathlon pace. A value near 5% is my suggestion. Left at 0% because the swim law is fitted to pool swims |
+| Open water vs pool swim, default 0%, from -15% to +15% speed. Swim time = pool-model time / (1 + effect / 100) | One signed input for everything that separates a race swim from a fresh pool swim, because the swim law is fitted to your pool swims. Positive is faster: a systematic review reports 3.2 to 12.9% faster swimming with a full-body wetsuit over 25 to 1500 m (researchgate.net/publication/366216769, not read in full), and a 1500 m study reported a 5.4% gain at triathlon pace. Negative is slower: open water without a wetsuit (sighting, no push-offs, chop) and holding back so the bike and run are still possible. I found no source for either size, so the page applies none until you set a value. The two directions offset, so a value near 0 to +5% is plausible with a wetsuit and a negative value without one; these numbers are my suggestion only |
 | Transitions, defaults: 70.3 T1 5:46 and T2 4:14; sprint and Olympic T1 2:00 and T2 1:00 | The 70.3 figures are medians over 1,144,555 IRONMAN 70.3 finishers (Sci 2026, 8(9), 265, doi 10.3390/sci8090265; the dataset includes all athlete records, not only age-groupers; read through a fetch summary). For sprint and Olympic I found no age-group average. Elite men at world championships and Olympic Games average 0:42 T1 and 0:28 T2 (PMC3661898, 537 athletes, 2000 to 2008), so 2:00 and 1:00 are my guess between that and the 70.3 medians |
 
 ## Worked checks
@@ -51,3 +51,22 @@ These match the calculator's output.
 - Rowing is Concept2 ergometer only. Paul's law is weakest at the shortest and longest distances.
 - The swim exponent comes from two swims only and has not been tested against other distances, so retest and refit when you have new swims. Swim times are for a pool without a wetsuit, with the turns that your two swims already contain. The per-length time is the pace times the length.
 - Entries are saved in this browser only (key `xtc`).
+
+## Triathlon tab: every factor in one place
+
+| Factor | Default | Range allowed | Source status |
+|---|---|---|---|
+| Bike power, share of FTP (NP) | Sprint 93%, Olympic 88%, 70.3 78% | Fixed in the page; fast and slow totals use 88 to 98, 85 to 95 and 72 to 85 | Coaching guidance (TrainingPeaks, Roadman); defaults are my picks near the middle of the overlap |
+| FTP | 95% of the 20 minute power | Fixed | Standard convention, as on the Thresholds tab |
+| Rider mass | Entered | 30 to 200 kg | Input |
+| Bike and kit mass | 9 kg | 5 to 30 kg | My assumption |
+| CdA | 0.30 m^2 | 0.15 to 0.60; fast total uses 0.02 lower, slow total 0.02 higher | Quoted ranges only (retailer and coaching pages); default is my pick |
+| Crr | 0.004 | 0.002 to 0.012; slow total adds 0.0005 | Quoted ranges only; default is my pick |
+| Drivetrain loss | 2% | Fixed | My assumption |
+| Air density | 1.2 kg/m^3 | Fixed | My assumption; course is flat with no wind |
+| Run model | Riegel K 1.06 from the 5k | Fixed | As on the other pages |
+| Run slowdown off the bike | 6% on every distance | 0 to 20%; fast total uses 0%, slow total at least 11% | Two single-session studies (5.8% and 10.7%); the default is my pick; no source scales it with distance |
+| Open water vs pool swim | 0% | -15 to +15% | Wetsuit gain has published ranges; open water and pacing effects have no source |
+| Swim model | Power law from the 400 m and 200 m swims; marked * past 30 minutes | Exponent 1.00 to 1.25 | My choice, described above |
+| Transitions | 70.3 T1 5:46, T2 4:14; sprint and Olympic T1 2:00, T2 1:00 | 0:00 to 20:00 each | 70.3 medians from a published dataset; sprint and Olympic are my guess |
+| Fast and slow totals | Combine the ends of the power band, CdA, Crr and run slowdown | | My construction; the ends are not a statistical interval |

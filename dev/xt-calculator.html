@@ -224,7 +224,7 @@ tr.ref td { background: var(--surface-2); }
       <label>Run slowdown off the bike (%)
         <input id="yslow" type="text" inputmode="decimal" autocomplete="off" value="6">
       </label>
-      <label>Wetsuit gain (% speed)
+      <label>Open water vs pool swim (% speed)
         <input id="ywet" type="text" inputmode="decimal" autocomplete="off" value="0">
       </label>
     </div>
@@ -260,7 +260,7 @@ tr.ref td { background: var(--surface-2); }
     <p>Bike: with one effort, power follows a curve of the form power &times; time<sup>&minus;k</sup>, with k chosen so that 60 minutes is 95% of the 20 minute power. The 95% figure is the usual FTP-from-20-minutes convention. With two efforts the page fits critical power, power = CP + W&prime; &divide; time, through both. Beyond 30 minutes the critical power curve overstates what you can hold, so the 40 and 60 minute rows take the lower of that curve and the one-effort shape continued from the fitted 30 minute power.</p>
     <p>Rowing: Paul&rsquo;s law, an add-on to the split of 5 seconds per 500 m for each doubling of distance (you can change the 5). Watts come from the Concept2 formula, 2.80 &divide; (seconds per metre)&sup3;. The 30 and 60 minute rows are the distances at which the law gives that time.</p>
     <p>Swim: a power law through your two swims, time = shorter time &times; (distance &divide; shorter distance)<sup>k</sup>, with k = ln(longer time &divide; shorter time) &divide; ln(longer distance &divide; shorter distance). Rows marked * are longer than about 30 minutes or shorter than your shorter swim, and are extrapolated from your two swims. Pool turns, stroke and open water are not modelled beyond what is in your two swims.</p>
-    <p>Triathlon: each leg comes from that sport&rsquo;s own result. Swim is the power law above. Bike power is a share of FTP (95% of the 20 minute power) set by race distance, converted to speed on a flat course with no wind from the power-speed equation (air drag, rolling resistance, 2% drivetrain loss, air density 1.2). Run is the race model from the 5k, slowed by the percentage you set for running off the bike. Fast and slow totals combine the ends of the power band, CdA, rolling resistance and run slowdown.</p>
+    <p>Triathlon: each leg comes from that sport&rsquo;s own result. Swim is the power law above. Bike power is a share of FTP (95% of the 20 minute power) set by race distance, converted to speed on a flat course with no wind from the power-speed equation (air drag, rolling resistance, 2% drivetrain loss, air density 1.2). Run is the race model from the 5k, slowed by the percentage you set for running off the bike. The open water effect changes swim speed by the percentage you set, positive for faster (wetsuit) and negative for slower (open water, holding back for the bike and run). Fast and slow totals combine the ends of the power band, CdA, rolling resistance and run slowdown.</p>
     <p>Thresholds: run threshold is the 16 km pace from the race model used on the other pages; bike FTP is 95% of the 20 minute power; rowing threshold is the 2k split plus 15 seconds; swim threshold is the 60 minute pace from the swim power law. Each is roughly an hour of effort. These are all estimates, and none predicts another sport.</p>
     <p>Your inputs are saved in this browser only.</p>
   </section>
@@ -529,12 +529,12 @@ tr.ref td { background: var(--surface-2); }
     if (a / 4 < 55 || a / 4 > 180 || b / 2 < 55 || b / 2 > 180) return bad("Those swims are outside 0:55 to 3:00 per 100 m. Check the times.");
     var m = swimModel(400, a, 200, b);
     if (!(m.k <= 1.25)) return bad("Those swim times give an exponent of " + m.k.toFixed(2) + ", above 1.25. Check them.");
-    var bk = num("ybk"), cda = num("ycda"), crr = num("ycrr"), slow = num("yslow"), wet = num("ywet");
+    var bk = num("ybk"), cda = num("ycda"), crr = num("ycrr"), slow = num("yslow"), wv = ($("ywet").value || "").trim(), wet = /^-?\d+(\.\d+)?$/.test(wv) ? Number(wv) : NaN;
     if (!(bk >= 5 && bk <= 30)) return bad("Enter bike and kit mass between 5 and 30 kg.");
     if (!(cda >= 0.15 && cda <= 0.6)) return bad("Enter CdA between 0.15 and 0.60 m².");
     if (!(crr >= 0.002 && crr <= 0.012)) return bad("Enter Crr between 0.002 and 0.012.");
     if (!(slow >= 0 && slow <= 20)) return bad("Enter the run slowdown between 0 and 20%.");
-    if (!(wet >= 0 && wet <= 15)) return bad("Enter the wetsuit gain between 0 and 15%.");
+    if (!(wet >= -15 && wet <= 15)) return bad("Enter the open water effect between -15 and 15%, negative for slower than the pool.");
     var ftp = 0.95 * p20, mt = mass + bk, cols = ["", "Sprint", "Olympic", "70.3"], R = [], flag = false, i;
     var rows = { dist: [], sw: [], t1: [], bike: [], t2: [], run: [], tot: [], fast: [], slow: [], pw: [], sp: [] };
     for (i = 0; i < TRI.length; i++) {
@@ -556,7 +556,7 @@ tr.ref td { background: var(--surface-2); }
     [["Swim m / bike km / run km", rows.dist], ["Swim", rows.sw], ["T1", rows.t1], ["Bike", rows.bike], ["T2", rows.t2], ["Run", rows.run]].forEach(function (x) { h += tr([x[0]].concat(x[1])); });
     h += tr(["Total"].concat(rows.tot), "ref") + tr(["Fast"].concat(rows.fast)) + tr(["Slow"].concat(rows.slow)) + tr(["Bike power"].concat(rows.pw)) + tr(["Bike speed"].concat(rows.sp));
     $("ytbl").innerHTML = h + "</tbody>";
-    $("ynote").textContent = (flag ? "* Swim over about 30 minutes: extrapolated from your two swims. " : "") + "Flat course, no wind, pool swim times unless a wetsuit gain is set. Fast and slow combine the ends of the power band, CdA, Crr and run slowdown.";
+    $("ynote").textContent = (flag ? "* Swim over about 30 minutes: extrapolated from your two swims. " : "") + "Flat course, no wind, swim times are pool times unless the open water effect is set. Fast and slow combine the ends of the power band, CdA, Crr and run slowdown.";
     show("yerr", "yres", "");
   }
 

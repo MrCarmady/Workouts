@@ -157,8 +157,8 @@ a { color:var(--accent); }
 <td>Two studies, both single sessions with self-paced runs: Tew 2005 (J Sports Sci Med 4:342-353; 8 recreational male triathletes, 65 minutes at 70% of maximal power then a 10 km treadmill run; 44:45 isolated against 49:32 after cycling, 10.7% slower by my calculation) and Effects of Cycling on Subsequent Running, Sports 2019 (doi 10.3390/sports7050115; a 12 minute maximal run was 195 m shorter, about 5.8% of 3,345 m by my calculation; not read in full). The 6% default is my pick near the lower result. I found no source that scales it with race distance</td>
 </tr>
 <tr>
-<td>Wetsuit gain, default 0%, up to 15%</td>
-<td>A systematic review reports 3.2 to 12.9% faster swimming with a full-body wetsuit over 25 to 1500 m (researchgate.net/publication/366216769, not read in full), and a 1500 m study reported a 5.4% gain at triathlon pace. A value near 5% is my suggestion. Left at 0% because the swim law is fitted to pool swims</td>
+<td>Open water vs pool swim, default 0%, from -15% to +15% speed. Swim time = pool-model time / (1 + effect / 100)</td>
+<td>One signed input for everything that separates a race swim from a fresh pool swim, because the swim law is fitted to your pool swims. Positive is faster: a systematic review reports 3.2 to 12.9% faster swimming with a full-body wetsuit over 25 to 1500 m (researchgate.net/publication/366216769, not read in full), and a 1500 m study reported a 5.4% gain at triathlon pace. Negative is slower: open water without a wetsuit (sighting, no push-offs, chop) and holding back so the bike and run are still possible. I found no source for either size, so the page applies none until you set a value. The two directions offset, so a value near 0 to +5% is plausible with a wetsuit and a negative value without one; these numbers are my suggestion only</td>
 </tr>
 <tr>
 <td>Transitions, defaults: 70.3 T1 5:46 and T2 4:14; sprint and Olympic T1 2:00 and T2 1:00</td>
@@ -184,6 +184,103 @@ a { color:var(--accent); }
 <li>The swim exponent comes from two swims only and has not been tested against other distances, so retest and refit when you have new swims. Swim times are for a pool without a wetsuit, with the turns that your two swims already contain. The per-length time is the pace times the length.</li>
 <li>Entries are saved in this browser only (key <code>xtc</code>).</li>
 </ul>
+<h2>Triathlon tab: every factor in one place</h2>
+<table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Default</th>
+<th>Range allowed</th>
+<th>Source status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bike power, share of FTP (NP)</td>
+<td>Sprint 93%, Olympic 88%, 70.3 78%</td>
+<td>Fixed in the page; fast and slow totals use 88 to 98, 85 to 95 and 72 to 85</td>
+<td>Coaching guidance (TrainingPeaks, Roadman); defaults are my picks near the middle of the overlap</td>
+</tr>
+<tr>
+<td>FTP</td>
+<td>95% of the 20 minute power</td>
+<td>Fixed</td>
+<td>Standard convention, as on the Thresholds tab</td>
+</tr>
+<tr>
+<td>Rider mass</td>
+<td>Entered</td>
+<td>30 to 200 kg</td>
+<td>Input</td>
+</tr>
+<tr>
+<td>Bike and kit mass</td>
+<td>9 kg</td>
+<td>5 to 30 kg</td>
+<td>My assumption</td>
+</tr>
+<tr>
+<td>CdA</td>
+<td>0.30 m^2</td>
+<td>0.15 to 0.60; fast total uses 0.02 lower, slow total 0.02 higher</td>
+<td>Quoted ranges only (retailer and coaching pages); default is my pick</td>
+</tr>
+<tr>
+<td>Crr</td>
+<td>0.004</td>
+<td>0.002 to 0.012; slow total adds 0.0005</td>
+<td>Quoted ranges only; default is my pick</td>
+</tr>
+<tr>
+<td>Drivetrain loss</td>
+<td>2%</td>
+<td>Fixed</td>
+<td>My assumption</td>
+</tr>
+<tr>
+<td>Air density</td>
+<td>1.2 kg/m^3</td>
+<td>Fixed</td>
+<td>My assumption; course is flat with no wind</td>
+</tr>
+<tr>
+<td>Run model</td>
+<td>Riegel K 1.06 from the 5k</td>
+<td>Fixed</td>
+<td>As on the other pages</td>
+</tr>
+<tr>
+<td>Run slowdown off the bike</td>
+<td>6% on every distance</td>
+<td>0 to 20%; fast total uses 0%, slow total at least 11%</td>
+<td>Two single-session studies (5.8% and 10.7%); the default is my pick; no source scales it with distance</td>
+</tr>
+<tr>
+<td>Open water vs pool swim</td>
+<td>0%</td>
+<td>-15 to +15%</td>
+<td>Wetsuit gain has published ranges; open water and pacing effects have no source</td>
+</tr>
+<tr>
+<td>Swim model</td>
+<td>Power law from the 400 m and 200 m swims; marked * past 30 minutes</td>
+<td>Exponent 1.00 to 1.25</td>
+<td>My choice, described above</td>
+</tr>
+<tr>
+<td>Transitions</td>
+<td>70.3 T1 5:46, T2 4:14; sprint and Olympic T1 2:00, T2 1:00</td>
+<td>0:00 to 20:00 each</td>
+<td>70.3 medians from a published dataset; sprint and Olympic are my guess</td>
+</tr>
+<tr>
+<td>Fast and slow totals</td>
+<td>Combine the ends of the power band, CdA, Crr and run slowdown</td>
+<td></td>
+<td>My construction; the ends are not a statistical interval</td>
+</tr>
+</tbody>
+</table>
   </article>
 </main>
 <script>(function () {
