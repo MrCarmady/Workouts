@@ -235,23 +235,11 @@ tr.ref td { background: var(--surface-2); }
       </label>
     </div>
     <div class="fields" style="margin-top:14px">
-      <label>Sprint T1
-        <input id="ya1" type="text" inputmode="decimal" autocomplete="off" value="2:00">
+      <label>T1 (swim to bike)
+        <input id="yt1" type="text" inputmode="decimal" autocomplete="off" value="3:00">
       </label>
-      <label>Sprint T2
-        <input id="ya2" type="text" inputmode="decimal" autocomplete="off" value="1:00">
-      </label>
-      <label>Olympic T1
-        <input id="yb1" type="text" inputmode="decimal" autocomplete="off" value="2:00">
-      </label>
-      <label>Olympic T2
-        <input id="yb2" type="text" inputmode="decimal" autocomplete="off" value="1:00">
-      </label>
-      <label>70.3 T1
-        <input id="yc1" type="text" inputmode="decimal" autocomplete="off" value="5:46">
-      </label>
-      <label>70.3 T2
-        <input id="yc2" type="text" inputmode="decimal" autocomplete="off" value="4:14">
+      <label>T2 (bike to run)
+        <input id="yt2" type="text" inputmode="decimal" autocomplete="off" value="1:30">
       </label>
     </div>
     <p class="warn" id="yerr" hidden style="margin-top:10px"></p>
@@ -514,9 +502,9 @@ tr.ref td { background: var(--surface-2); }
 
   // ----- Triathlon -----
   var TRI = [
-    { name: "Sprint", sw: 750, bk: 20, rn: 5, ifm: 0.93, ifl: 0.88, ifh: 0.98, t: ["ya1", "ya2"] },
-    { name: "Olympic", sw: 1500, bk: 40, rn: 10, ifm: 0.88, ifl: 0.85, ifh: 0.95, t: ["yb1", "yb2"] },
-    { name: "70.3", sw: 1900, bk: 90, rn: HM, ifm: 0.78, ifl: 0.72, ifh: 0.85, t: ["yc1", "yc2"] }
+    { name: "Sprint", sw: 750, bk: 20, rn: 5, ifm: 0.93, ifl: 0.88, ifh: 0.98 },
+    { name: "Olympic", sw: 1500, bk: 40, rn: 10, ifm: 0.88, ifl: 0.85, ifh: 0.95 },
+    { name: "70.3", sw: 1900, bk: 90, rn: HM, ifm: 0.78, ifl: 0.72, ifh: 0.85 }
   ];
   function bikeSpeed(P, m, cda, crr) {   // m/s on the flat, still air
     var lo = 1, hi = 30, v, i;
@@ -542,11 +530,12 @@ tr.ref td { background: var(--surface-2); }
     if (!(crr >= 0.002 && crr <= 0.012)) return bad("Enter Crr between 0.002 and 0.012.");
     if (!(slow >= 0 && slow <= 20)) return bad("Enter the run slowdown between 0 and 20%.");
     if (!(wet >= -15 && wet <= 15)) return bad("Enter the open water effect between -15 and 15%, negative for slower than the pool.");
+    var t1 = parseTime($("yt1").value), t2 = parseTime($("yt2").value);
+    if (t1 === null || t2 === null || t1 > 1200 || t2 > 1200) return bad("Enter the transition times from 0:00 to 20:00, like 3:00.");
     var ftp = 0.95 * p20, mt = mass + bk, cols = ["", "Sprint", "Olympic", "70.3"], R = [], flag = false, i;
     var rows = { dist: [], sw: [], t1: [], bike: [], t2: [], run: [], tot: [], fast: [], slow: [], pw: [], sp: [] };
     for (i = 0; i < TRI.length; i++) {
-      var r = TRI[i], t1 = parseTime($(r.t[0]).value), t2 = parseTime($(r.t[1]).value);
-      if (t1 === null || t2 === null || t1 > 1200 || t2 > 1200) return bad("Enter " + r.name + " transition times from 0:00 to 20:00, like 2:00.");
+      var r = TRI[i];
       var sraw = m.time(r.sw), sw = sraw / (1 + wet / 100), star = sraw > 1800;
       flag = flag || star;
       var P = ftp * r.ifm, v = bikeSpeed(P, mt, cda, crr), bt = r.bk * 1000 / v;
@@ -569,7 +558,7 @@ tr.ref td { background: var(--surface-2); }
 
   // ----- Page wiring -----
   var TABS = ["bike", "row", "swim", "thr", "tri"], RUN = { bike: bike, row: rowing, swim: swim, thr: thresholds, tri: triathlon };
-  var IDS = ["b1d", "b1p", "bm", "b2d", "b2p", "rpiece", "rt", "rc", "sd1", "st1", "spool", "sd2", "st2", "tk5", "tbp", "t2k", "ts4", "ts2", "y5k", "ypw", "ymass", "y4", "y2", "ybk", "ycda", "ycrr", "yslow", "ywet", "ya1", "ya2", "yb1", "yb2", "yc1", "yc2"];
+  var IDS = ["b1d", "b1p", "bm", "b2d", "b2p", "rpiece", "rt", "rc", "sd1", "st1", "spool", "sd2", "st2", "tk5", "tbp", "t2k", "ts4", "ts2", "y5k", "ypw", "ymass", "y4", "y2", "ybk", "ycda", "ycrr", "yslow", "ywet", "yt1", "yt2"];
   function save(tab) { try { var o = { tab: tab }; IDS.forEach(function (i) { o[i] = $(i).value; }); localStorage.setItem("xtc", JSON.stringify(o)); } catch (e) {} }
   function pick(tab) {
     TABS.forEach(function (t) { $("p-" + t).hidden = t !== tab; $("tab-" + t).setAttribute("aria-selected", t === tab ? "true" : "false"); });
