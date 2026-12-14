@@ -137,12 +137,12 @@ a { color:var(--accent); }
 <td>My use: the 30 minute row of each sport's own model</td>
 </tr>
 <tr>
-<td>Triathlon tab: each leg is predicted from that sport's own result, with no conversion between sports; swim uses the swim power law, run the Riegel race model (K 1.06) from the 5k, bike the power-speed equation</td>
-<td>My choice, consistent with the Thresholds tab. Distances are sprint 750 m / 20 km / 5 km, Olympic 1.5 km / 40 km / 10 km, 70.3 1.9 km / 90 km / 21.1 km</td>
+<td>Triathlon tab: each leg is predicted from that sport's own result, with no conversion between sports; swim uses the swim power law, bike the power-speed equation, run the pace rules below</td>
+<td>My choice, consistent with the Thresholds tab. Distances are sprint 750 m / 20 km / 5 km, Olympic 1.5 km / 40 km / 10 km, 70.3 1.9 km / 90 km / 21.1 km, Ironman 3.8 km / 180 km / 42.2 km (Ironman added 2026-12-14)</td>
 </tr>
 <tr>
-<td>Triathlon bike power as a share of FTP, normalised power: sprint 93%, Olympic 88%, 70.3 78% (band for the fast and slow totals: 88 to 98, 85 to 95, 72 to 85)</td>
-<td>Coaching guidance, not measured data. TrainingPeaks gives 88 to 98% (sprint) and 85 to 95% (Olympic) at trainingpeaks.com/blog/how-to-pace-a-long-course-triathlon-tactics-for-swim-bike-and-run; its 70.3 and Ironman rows (72 to 85, 60 to 75) I saw only as quoted by third-party pages. Other TrainingPeaks posts give 78 to 85% for amateur 70.3 legs. Roadman gives 85 to 95, 80 to 90, 75 to 82 and 70 to 76 for sprint to Ironman. The single values are my picks near the middle of the overlap. None of these pages cites a dataset of race power files. The page applies them to flat-course average power with no variability adjustment</td>
+<td>Triathlon bike power as a share of FTP, normalised power: sprint 93%, Olympic 88%, 70.3 78%, Ironman 70% (band for the fast and slow totals: 88 to 98, 85 to 95, 72 to 85, 60 to 75)</td>
+<td>Coaching guidance, not measured data. TrainingPeaks gives 88 to 98% (sprint) and 85 to 95% (Olympic) at trainingpeaks.com/blog/how-to-pace-a-long-course-triathlon-tactics-for-swim-bike-and-run; its 70.3 and Ironman rows (72 to 85, 60 to 75) I saw only as quoted by third-party pages. Other TrainingPeaks posts give 78 to 85% for amateur 70.3 legs. Roadman gives 85 to 95, 80 to 90, 75 to 82 and 70 to 76 for sprint to Ironman. The single values are my picks near the middle of the overlap. None of these pages cites a dataset of race power files. The page applies them to flat-course average power with no variability adjustment. Ironman default 70% (2026-12-14): TrainingPeaks' pacing table lists 60 to 75% FTP for the 140.6; Slowtwitch says age-group Ironman bike IF generally ranges from 0.6 to 0.7 and pros 0.75 to 0.80; BestBikeSplit says 0.65 to 0.75 with 0.68 to 0.72 as the sweet spot for most; a 2016 Kona 25-29 age-group winner held 0.7 (TrainingPeaks)</td>
 </tr>
 <tr>
 <td>FTP = 95% of the 20 minute power</td>
@@ -153,15 +153,15 @@ a { color:var(--accent); }
 <td>The equation is the standard power-speed model. The 2% drivetrain loss, air density 1.2 and the defaults are my choices. Quoted CdA is 0.20 to 0.25 for a well-fitted aero position and about 0.28 for a typical triathlete (roadmancycling.com, bestbikesplit.com); quoted Crr is 0.003 to 0.005 on smooth road (enduranceblurb.com). Those pages are retailer or coaching sites, not measurements I could check. The fast and slow totals move CdA by 0.02 and the slow total adds 0.0005 to Crr (my choices)</td>
 </tr>
 <tr>
-<td>Run slowdown off the bike, default 6%; the slow total uses at least 11% and the fast total 0%</td>
-<td>Two studies, both single sessions with self-paced runs: Tew 2005 (J Sports Sci Med 4:342-353; 8 recreational male triathletes, 65 minutes at 70% of maximal power then a 10 km treadmill run; 44:45 isolated against 49:32 after cycling, 10.7% slower by my calculation) and Effects of Cycling on Subsequent Running, Sports 2019 (doi 10.3390/sports7050115; a 12 minute maximal run was 195 m shorter, about 5.8% of 3,345 m by my calculation; not read in full). The 6% default is my pick near the lower result. I found no source that scales it with race distance</td>
+<td>Run legs (P, 2026-12-14): sprint 5 km at the 10 km pace, Olympic 10 km at the half marathon pace, 70.3 a half marathon at marathon pace with marathon time = 2 x half marathon + 10 minutes (so the leg is the half marathon time + 5 minutes), Ironman a marathon at 75 to 80% of threshold pace (default 77.5%); all paces from the Riegel race model (K 1.06) from the 5k. An extra run slowdown input, default 0%, adds a percentage to every race. The fast total uses the rule with no extra (Ironman 80%); the slow total adds at least 3% (Ironman 75% of threshold pace)</td>
+<td>The sprint, Olympic and 70.3 rules are P's rules of thumb. The 2 x half + 10 minutes marathon is P's estimate (the half marathon on tired legs is less punishing than a marathon on fresh ones). The Ironman 75 to 80% is the run range in a Daniels-style VDOT table P supplied (its source is not known to me; the columns are sprint 5 km at about 103% of FT pace, Olympic 10 km at about 98%, half Ironman 90 to 95%, Ironman 75 to 80%); that table's FT pace matches this page's 16 km threshold pace within about 0.5% (4:03.9 against about 4:04 per km at VDOT 53), and the Ironman times it gives were reproduced within about 0.5%. At VDOT 53 (5k 18:58) the table gives 19:40, 41:16, 1:30:49 to 1:35:36 and 3:35:43 to 3:50:05. The 3% minimum on the slow total is my placeholder, close to the table's 70.3 band half width. It replaces the earlier 6% slowdown (default 6%, fast 0%, slow at least 11%), which rested on two single-session studies of 10 km and 12 minute runs after cycling (Tew 2005, J Sports Sci Med 4:342-353: 10.7% by my calculation; Sports 2019, doi 10.3390/sports7050115: about 5.8%) and had no source beyond 10 km</td>
 </tr>
 <tr>
 <td>Open water vs pool swim, default 0%, from -15% to +15% speed. Swim time = pool-model time / (1 + effect / 100)</td>
 <td>One signed input for everything that separates a race swim from a fresh pool swim, because the swim law is fitted to your pool swims. Positive is faster: a systematic review reports 3.2 to 12.9% faster swimming with a full-body wetsuit over 25 to 1500 m (researchgate.net/publication/366216769, not read in full), and a 1500 m study reported a 5.4% gain at triathlon pace. Negative is slower: open water without a wetsuit (sighting, no push-offs, chop) and holding back so the bike and run are still possible. I found no source for either size, so the page applies none until you set a value. The two directions offset, so a value near 0 to +5% is plausible with a wetsuit and a negative value without one; these numbers are my suggestion only</td>
 </tr>
 <tr>
-<td>Transitions: one T1 and one T2 for all three races, defaults T1 3:00 and T2 1:30, both editable</td>
+<td>Transitions: one T1 and one T2 for every race, defaults T1 3:00 and T2 1:30, both editable</td>
 <td>The defaults are my guess for a fast age-grouper; I found no sourced figure for that. The moves are the same in every race, so the page uses one pair of inputs. Reference points: medians over 1,144,555 IRONMAN 70.3 finishers are T1 5:46 and T2 4:14 (Sci 2026, 8(9), 265, doi 10.3390/sci8090265; all athlete records, mostly recreational, large transition areas, read through a fetch summary); elite men at world championships and Olympics average 0:42 T1 and 0:28 T2 (PMC3661898, 537 athletes, 2000 to 2008), a lower bound. Times also depend on transition area size and distance to the exits</td>
 </tr>
 </tbody>
@@ -174,7 +174,7 @@ a { color:var(--accent); }
 <li>Rowing, 2k in 7:46.5 (split 1:56.6): 5k split 2:03.2 (+6.6 s), 10k 2:08.2 (+11.6), half marathon 2:13.6 (+17), marathon 2:18.6 (+22), 500 m 1:46.6 (-10). A 2:00.0 split is 202.5 W, which matches Concept2's published figure.</li>
 <li>Swim, 400 m in 7:51 and 200 m in 3:47: k = ln(471 / 227) / ln 2 = 1.053, so pace slows 3.7% per doubling of distance. 750 m in 15:13, 1500 m in 31:35, 30 minutes covers 1,429 m (2:06 per 100 m), 60 minutes covers 2,760 m (2:10 per 100 m). The same law gives 100 m in 1:49, 50 m in 0:53 and 25 m in 0:25, shown with an asterisk as extrapolations.</li>
 <li>Run, 5k in 18:52: threshold 4:03 per km, 30 minute pace 3:52 per km over 7.7 km.</li>
-<li>Triathlon, 5k 18:39, 20 minute power 236 W (FTP 224 W), 77 kg, swims 7:51 and 3:47, defaults otherwise: sprint 1:11:53 (swim 15:13, bike 33:54 at 209 W and 35.4 km/h, run 19:46), Olympic 2:25:00, 70.3 5:04:25 (swim 40:30*, bike 2:42:59, run 1:30:56). Fast and slow totals: sprint 1:09:24 to 1:14:30, Olympic 2:19:17 to 2:29:51, 70.3 4:50:43 to 5:18:41.</li>
+<li>Triathlon, 5k 18:39, 20 minute power 236 W (FTP 224 W), 77 kg, swims 7:51 and 3:47, defaults otherwise: sprint 1:13:03 (swim 15:13, bike 33:54 at 209 W and 35.4 km/h, run 19:27), Olympic 2:25:57 (run 40:40), 70.3 4:58:47 (swim 40:30<em>, bike 2:42:59, run 1:30:48), Ironman 10:45:59 (swim 1:24:02</em>, bike 5:39:41 at 157 W and 31.8 km/h, run 3:37:46). Fast and slow totals: sprint 1:11:41 to 1:15:20, Olympic 2:22:34 to 2:30:05, 70.3 4:50:13 to 5:11:28, Ironman 10:23:21 to 11:24:59.</li>
 </ul>
 <h2>Limits</h2>
 <ul>
@@ -197,9 +197,9 @@ a { color:var(--accent); }
 <tbody>
 <tr>
 <td>Bike power, share of FTP (NP)</td>
-<td>Sprint 93%, Olympic 88%, 70.3 78%</td>
-<td>Fixed in the page; fast and slow totals use 88 to 98, 85 to 95 and 72 to 85</td>
-<td>Coaching guidance (TrainingPeaks, Roadman); defaults are my picks near the middle of the overlap</td>
+<td>Sprint 93%, Olympic 88%, 70.3 78%, Ironman 70%</td>
+<td>Fixed in the page; fast and slow totals use 88 to 98, 85 to 95, 72 to 85 and 60 to 75</td>
+<td>Coaching guidance (TrainingPeaks, Roadman, Slowtwitch, BestBikeSplit); defaults are my picks near the middle of the overlap</td>
 </tr>
 <tr>
 <td>FTP</td>
@@ -245,15 +245,15 @@ a { color:var(--accent); }
 </tr>
 <tr>
 <td>Run model</td>
-<td>Riegel K 1.06 from the 5k</td>
+<td>Riegel K 1.06 from the 5k, then pace rules: 10 km pace for the sprint 5 km, half marathon pace for the Olympic 10 km, marathon pace (2 x half + 10 min) for the 70.3 half, 75 to 80% of the 16 km threshold pace for the Ironman marathon</td>
 <td>Fixed</td>
-<td>As on the other pages</td>
+<td>P's rules of thumb; Ironman from a VDOT table P supplied (source unknown)</td>
 </tr>
 <tr>
-<td>Run slowdown off the bike</td>
-<td>6% on every distance</td>
-<td>0 to 20%; fast total uses 0%, slow total at least 11%</td>
-<td>Two single-session studies (5.8% and 10.7%); the default is my pick; no source scales it with distance</td>
+<td>Extra run slowdown</td>
+<td>0% on every distance</td>
+<td>0 to 20%; fast total uses none, slow total at least 3% (Ironman: the 75% pace plus the input)</td>
+<td>Replaces the earlier 6% default; the 3% minimum is my placeholder</td>
 </tr>
 <tr>
 <td>Open water vs pool swim</td>
@@ -275,7 +275,7 @@ a { color:var(--accent); }
 </tr>
 <tr>
 <td>Fast and slow totals</td>
-<td>Combine the ends of the power band, CdA, Crr and run slowdown</td>
+<td>Combine the ends of the power band, CdA and Crr with the run: Ironman at 80% and 75% of threshold pace, the other races with no extra slowdown and at least 3% slower</td>
 <td></td>
 <td>My construction; the ends are not a statistical interval</td>
 </tr>
