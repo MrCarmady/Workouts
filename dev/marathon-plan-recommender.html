@@ -280,7 +280,7 @@ div.panel details.more, section.panel details.more { margin-top: 14px; }
 
   <section id="zonebox" class="panel" hidden>
     <div class="zhead"><h2>Intensity mix</h2>
-      <div class="zbtns" role="group" aria-label="Measure"><button type="button" id="zt" aria-pressed="true">Time</button><button type="button" id="zd" aria-pressed="false">Distance</button></div></div>
+      <div class="zbtns" role="group" aria-label="Zones by"><button type="button" id="zb5" aria-pressed="true">% of 5k speed</button><button type="button" id="zb60" aria-pressed="false">% of 1-hour speed</button></div> <div class="zbtns" role="group" aria-label="Measure"><button type="button" id="zt" aria-pressed="true">Time</button><button type="button" id="zd" aria-pressed="false">Distance</button></div></div>
     <p class="note" id="zsub"></p>
     <div class="zleg" id="zleg"></div>
     <p class="note" id="zkey"></p>
@@ -1443,7 +1443,10 @@ div.panel details.more, section.panel details.more { margin-top: 14px; }
 
   // ---- Intensity mix: share of each plan's running time (or distance) by zone ----
   var ZN = ["Walking", "Recovery", "Easy", "Long and steady", "Marathon pace", "Sub-threshold", "Threshold", "5k pace and faster"], ZT = ["#222", "#222", "#222", "#fff", "#fff", "#222", "#222", "#fff"];
-  var ZM = {}, ZMODE = "t", ZP5 = 0;
+  var ZM = {}, ZMODE = "t", ZP5 = 0, ZB = "5";
+  // Second view: the same running split by % of 1-hour speed (Riegel pace for 60 minutes), seven bands plus walking.
+  var ZN60 = ["Walking", "Below 75%", "75-80%", "80-85%", "85-90%", "90-95%", "95-100%", "100% and faster"], Z60E = [75, 80, 85, 90, 95, 100];
+  function bin60(p) { var i = 0; while (i < Z60E.length && p >= Z60E[i]) i++; return i + 1; }
   function zoneOf(au, lab) {
     var m = {
       Copeland: { "Easy": 1, "180-min race": 3, "150-min race": 4, "120-min race": 4, "90-min race": 4, "60-min race": 5 },
@@ -1463,7 +1466,7 @@ div.panel details.more, section.panel details.more { margin-top: 14px; }
   // A race is placed by its pace, not its label: a 10km or half marathon is slower than 5k pace. 98% of 5k speed or more is 5k pace and faster; down to 89.5% (about halfway from marathon to threshold pace) is threshold; slower is sub-threshold.
   function raceZone(pct) { return pct >= 98 ? 6 : pct >= 89.5 ? 5 : 4; }
   function zmix(au, weeks, p5mi) {
-    var t = [0, 0, 0, 0, 0, 0, 0, 0], d = [0, 0, 0, 0, 0, 0, 0, 0], rg = [null, null, null, null, null, null, null, null], tb = document.createElement("table");
+    var t2 = [0, 0, 0, 0, 0, 0, 0, 0], d2 = [0, 0, 0, 0, 0, 0, 0, 0], R60 = Math.pow(3600 / (p5mi / MILE * 5), 1 / K - 1), t = [0, 0, 0, 0, 0, 0, 0, 0], d = [0, 0, 0, 0, 0, 0, 0, 0], rg = [null, null, null, null, null, null, null, null], tb = document.createElement("table");
     weeks.forEach(function (w) {
       tb.innerHTML = "<tbody>" + (w.detail || "") + "</tbody>";
       Array.prototype.forEach.call(tb.querySelectorAll("tr"), function (tr) {
@@ -1474,33 +1477,35 @@ div.panel details.more, section.panel details.more { margin-top: 14px; }
         var sec = mult * tsecZ(tm), parts = pc.split(/,\s*/);
         // Copeland rep rows carry their walked recoveries in the row time: split them out as their own zone, at 6 km/h.
         var wm = /^(\d+) \u00d7 [\d.]+ min.*w\/ (\d+) (s walk|min rests)/.exec(lbl);
-        if (wm) { var wsec = mult * (parseInt(wm[1], 10) - 1) * parseInt(wm[2], 10) * (wm[3] === "s walk" ? 1 : 60); t[0] += wsec; d[0] += wsec / (600 * MILE); sec -= wsec; }
+        if (wm) { var wsec = mult * (parseInt(wm[1], 10) - 1) * parseInt(wm[2], 10) * (wm[3] === "s walk" ? 1 : 60); t[0] += wsec; d[0] += wsec / (600 * MILE); t2[0] += wsec; d2[0] += wsec / (600 * MILE); sec -= wsec; }
         parts.forEach(function (e) {
           var pm0 = /(\d+:\d+)\s*$/.exec(e); if (!pm0) return;
           var el = e.replace(/\s*\d+:\d+\s*$/, "").trim(), ps = tsecZ(pm0[1]), pct = 100 * p5mi / ps, z = el === "Race" ? raceZone(pct) : zoneOf(au, el); if (z === null) return; z += 1;
-          t[z] += sec / parts.length; d[z] += sec / parts.length / ps;
+          t[z] += sec / parts.length; d[z] += sec / parts.length / ps; var b6 = bin60(pct / R60); t2[b6] += sec / parts.length; d2[b6] += sec / parts.length / ps;
           rg[z] = rg[z] === null ? [pct, pct] : [Math.min(rg[z][0], pct), Math.max(rg[z][1], pct)];
         });
       });
     });
-    return { t: t, d: d, rg: rg };
+    return { t: t, d: d, t2: t2, d2: d2, rg: rg };
   }
   function drawZones() {
     var box = $("zonebox"), names = RES.map(function (x) { return x.name; }).filter(function (n) { return ZM[n]; });
     if (!names.length) { box.hidden = true; return; }
     box.hidden = false;
-    var k = ZMODE, unit = k === "t" ? "running time" : "distance";
-    $("zt").setAttribute("aria-pressed", k === "t"); $("zd").setAttribute("aria-pressed", k === "d");
+    var k = ZMODE, ZNX = ZB === "60" ? ZN60 : ZN, kk = ZB === "60" ? k + "2" : k, unit = k === "t" ? "running time" : "distance";
+    $("zb5").setAttribute("aria-pressed", ZB === "5"); $("zb60").setAttribute("aria-pressed", ZB === "60"); $("zt").setAttribute("aria-pressed", k === "t"); $("zd").setAttribute("aria-pressed", k === "d");
     $("zsub").textContent = "Share of each plan's " + unit + " by zone, week 1 to race week. Hover for values. Click a plan to select it.";
     var lo = [], hi = [];
     names.forEach(function (n) { ZM[n].rg.forEach(function (r, i) { if (r) { lo[i] = lo[i] === undefined ? r[0] : Math.min(lo[i], r[0]); hi[i] = hi[i] === undefined ? r[1] : Math.max(hi[i], r[1]); } }); });
     var mi = profGet().wunit === "mi";
     var zp = mi ? ZP5 : ZP5 / 1.609344;   // 5k pace per km unless the saved units are miles
-    $("zkey").textContent = "Under each zone: % of 5k speed, then pace per " + (mi ? "mile" : "km") + ".";
+    var R60 = Math.pow(3600 / (ZP5 / MILE * 5), 1 / K - 1);
+    $("zkey").textContent = ZB === "60" ? "Bands are % of 1-hour speed, the Riegel model pace for 60 minutes (" + pc(zp * 100 / (100 * R60)) + " per " + (mi ? "mile" : "km") + " at 100%), then the pace per " + (mi ? "mile" : "km") + " at each band's ends." : "Under each zone: % of 5k speed, then pace per " + (mi ? "mile" : "km") + ".";
     function pc(s) { var m = Math.floor(s / 60), x = Math.round(s - m * 60); if (x === 60) { m++; x = 0; } return m + ":" + (x < 10 ? "0" : "") + x; }
-    $("zleg").innerHTML = ZN.map(function (z, i) {
+    $("zleg").innerHTML = ZNX.map(function (z, i) {
       var g = "";
       if (i === 0) g = "<em>" + (mi ? "3.7 mph" : "6 km/h") + "</em>";
+      else if (ZB === "60") { var e0 = i === 1 ? null : Z60E[i - 2], e1 = i === 7 ? null : Z60E[i - 1]; g = "<em>" + (e0 === null ? "under " + e1 + "% &middot; slower than " + pc(zp * 100 / (e1 * R60)) : e1 === null ? "over " + e0 + "% &middot; faster than " + pc(zp * 100 / (e0 * R60)) : pc(zp * 100 / (e0 * R60)) + "-" + pc(zp * 100 / (e1 * R60))) + "</em>"; }
       else if (lo[i] !== undefined) {
         var a = Math.round(lo[i]), b = Math.round(hi[i]);
         g = "<em>" + (a === b ? a + "%" : a + "-" + b + "%") + " &middot; " + (a === b ? pc(zp * 100 / lo[i]) : pc(zp * 100 / lo[i]) + "-" + pc(zp * 100 / hi[i])) + "</em>";
@@ -1509,13 +1514,15 @@ div.panel details.more, section.panel details.more { margin-top: 14px; }
     }).join("");
     var sh = {};
     $("zrows").innerHTML = names.map(function (n) {
-      var v = ZM[n][k], T = sumArr(v) || 1; sh[n] = v.map(function (x) { return x / T * 100; });
-      return "<div class='zrow" + (n === SELN ? " sel" : "") + "' data-n='" + n + "'><div class='zn'>" + n + "</div><div class='zbar' role='img' aria-label='" + n + ": " + ZN.map(function (z, i) { return z + " " + sh[n][i].toFixed(0) + "%"; }).join(", ") + "'>" +
-        sh[n].map(function (x, i) { return x > 0 ? "<span style='flex:" + x.toFixed(3) + " 1 0;background:var(--z" + (i + 1) + ");color:" + ZT[i] + "' title='" + n + ", " + ZN[i] + ": " + x.toFixed(1) + "%'>" + (x >= 3 ? x.toFixed(0) : "") + "</span>" : ""; }).join("") + "</div></div>";
+      var v = ZM[n][kk], T = sumArr(v) || 1; sh[n] = v.map(function (x) { return x / T * 100; });
+      return "<div class='zrow" + (n === SELN ? " sel" : "") + "' data-n='" + n + "'><div class='zn'>" + n + "</div><div class='zbar' role='img' aria-label='" + n + ": " + ZNX.map(function (z, i) { return z + " " + sh[n][i].toFixed(0) + "%"; }).join(", ") + "'>" +
+        sh[n].map(function (x, i) { return x > 0 ? "<span style='flex:" + x.toFixed(3) + " 1 0;background:var(--z" + (i + 1) + ");color:" + ZT[i] + "' title='" + n + ", " + ZNX[i] + ": " + x.toFixed(1) + "%'>" + (x >= 3 ? x.toFixed(0) : "") + "</span>" : ""; }).join("") + "</div></div>";
     }).join("");
     Array.prototype.forEach.call($("zrows").querySelectorAll(".zrow"), function (r) { r.addEventListener("mousedown", function () { SELN = r.getAttribute("data-n"); update(); }); });
-    $("ztab").innerHTML = "<table><thead><tr><th>Plan</th>" + ZN.map(function (z) { return "<th class='num'>" + z + "</th>"; }).join("") + "</tr></thead><tbody>" + names.map(function (n) { return "<tr><td>" + n + "</td>" + sh[n].map(function (x) { return "<td class='num'>" + x.toFixed(1) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
+    $("ztab").innerHTML = "<table><thead><tr><th>Plan</th>" + ZNX.map(function (z) { return "<th class='num'>" + z + "</th>"; }).join("") + "</tr></thead><tbody>" + names.map(function (n) { return "<tr><td>" + n + "</td>" + sh[n].map(function (x) { return "<td class='num'>" + x.toFixed(1) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
   }
+  $("zb5").addEventListener("click", function () { ZB = "5"; drawZones(); });
+  $("zb60").addEventListener("click", function () { ZB = "60"; drawZones(); });
   $("zt").addEventListener("click", function () { ZMODE = "t"; drawZones(); });
   $("zd").addEventListener("click", function () { ZMODE = "d"; drawZones(); });
   $("zbtn").addEventListener("click", function () { var o = $("ztab").hidden; $("ztab").hidden = !o; $("zbtn").setAttribute("aria-expanded", o); $("zbtn").textContent = o ? "Show as chart" : "Show as table"; $("zrows").hidden = o; $("zleg").hidden = o; });
